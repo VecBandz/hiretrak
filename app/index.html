@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HireTrak · Job search tracker</title>
+<meta name="description" content="HireTrak: a free job search tracker. Your data stays in your own browser.">
+<style>
+:root{--bg:#0d1117;--surface:#161b22;--surface2:#1c2330;--border:#30363d;--accent:#58a6ff;--green:#3fb950;--orange:#f0883e;--purple:#bc8cff;--red:#f85149;--yellow:#d29922;--text:#e6edf3;--text2:#9aa4ae;--text3:#6e7681;--r:10px;--font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh;font-size:14px;line-height:1.5}
+a{color:var(--accent)}
+header{background:var(--surface);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:50}
+.hbar{display:flex;align-items:center;gap:14px;padding:0 20px;height:56px;max-width:1200px;margin:0 auto}
+.logo{display:flex;align-items:center;gap:9px;font-weight:800;font-size:17px;letter-spacing:-.3px;white-space:nowrap}
+.logo i{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,var(--accent),var(--purple));display:flex;align-items:center;justify-content:center;font-style:normal;font-size:15px}
+nav{display:flex;gap:4px;overflow-x:auto;flex:1;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav button{background:none;border:none;color:var(--text2);font:inherit;font-size:13px;padding:7px 12px;border-radius:6px;cursor:pointer;white-space:nowrap}
+nav button:hover{background:var(--surface2);color:var(--text)}
+nav button.on{background:var(--surface2);color:var(--accent)}
+main{max-width:1200px;margin:0 auto;padding:22px 20px 40px}
+.panel{display:none;flex-direction:column;gap:18px}
+.panel.on{display:flex}
+.ph{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.pt{font-size:20px;font-weight:700;letter-spacing:-.3px}
+.ps{font-size:13px;color:var(--text2);margin-top:2px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:6px;font:inherit;font-size:13px;font-weight:500;border:1px solid var(--border);background:transparent;color:var(--text);cursor:pointer;white-space:nowrap;text-decoration:none}
+.btn:hover{background:var(--surface2)}
+.btn.p{background:var(--accent);border-color:var(--accent);color:#04111f}
+.btn.p:hover{background:#79b8ff}
+.btn.g{background:var(--green);border-color:var(--green);color:#04130a}
+.btn.d{color:var(--red);border-color:var(--red)}
+.btn.sm{padding:4px 9px;font-size:12px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:18px}
+.ct{font-size:14px;font-weight:600;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.note{font-size:12.5px;color:var(--text2);background:rgba(88,166,255,.06);border:1px solid rgba(88,166,255,.18);border-radius:8px;padding:10px 13px;line-height:1.6}
+.note.w{background:rgba(210,153,34,.08);border-color:rgba(210,153,34,.3)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px}
+.sl{font-size:11px;color:var(--text2);text-transform:uppercase;letter-spacing:.5px;font-weight:600}
+.sv{font-size:26px;font-weight:700;letter-spacing:-1px;margin:4px 0 1px;line-height:1.1}
+.ss{font-size:11.5px;color:var(--text3)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.bars{display:flex;align-items:flex-end;gap:8px;height:130px;padding-top:6px}
+.bar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:100%}
+.bar b{display:block;width:100%;max-width:38px;background:var(--accent);border-radius:4px 4px 0 0;min-height:2px}
+.bar span{font-size:10.5px;color:var(--text3);white-space:nowrap}
+.bar em{font-size:11px;font-style:normal;color:var(--text2)}
+.goal{height:8px;background:var(--surface2);border-radius:5px;overflow:hidden;margin-top:6px}
+.goal b{display:block;height:100%;background:var(--green)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;padding:8px 10px;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.4px;color:var(--text3);border-bottom:1px solid var(--border)}
+td{padding:9px 10px;border-bottom:1px solid rgba(48,54,61,.6);vertical-align:top}
+.tw{overflow-x:auto}
+.pill{display:inline-block;padding:2px 9px;border-radius:10px;font-size:11px;font-weight:600}
+.st-Saved{background:rgba(240,136,62,.12);color:var(--orange)}
+.st-Applied{background:rgba(88,166,255,.12);color:var(--accent)}
+.st-Screen{background:rgba(57,197,207,.12);color:#39c5cf}
+.st-Interview{background:rgba(63,185,80,.12);color:var(--green)}
+.st-Offer{background:rgba(188,140,255,.14);color:var(--purple)}
+.st-Rejected{background:rgba(248,81,73,.12);color:var(--red)}
+.st-Ghosted{background:rgba(110,118,129,.2);color:var(--text2)}
+.flag{display:inline-block;padding:1px 7px;border-radius:10px;font-size:11px;background:rgba(210,153,34,.15);color:var(--yellow);margin-left:6px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input,select,textarea{background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:8px 11px;color:var(--text);font:inherit;font-size:13px;outline:none;width:100%}
+input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+textarea{resize:vertical;min-height:90px;line-height:1.55}
+.filters input,.filters select{width:auto}
+.field{display:flex;flex-direction:column;gap:4px}
+.field label{font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.4px}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.full{grid-column:1/-1}
+.list{display:flex;flex-direction:column;gap:8px}
+.row{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;flex-wrap:wrap}
+.row .grow{flex:1;min-width:160px}
+.muted{color:var(--text3)}
+.small{font-size:12px}
+.empty{text-align:center;padding:32px 10px;color:var(--text3)}
+.apps-cards{display:none;flex-direction:column;gap:10px}
+.acard{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:12px}
+.acard h4{font-size:14px;margin-bottom:2px}
+.boards{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.board{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.board b{font-size:13.5px}
+.kw{display:flex;flex-wrap:wrap;gap:5px}
+.kw span{font-size:11.5px;padding:2px 8px;border-radius:10px;border:1px solid var(--border)}
+.kw.yes span{color:var(--green);border-color:rgba(63,185,80,.35)}
+.kw.no span{color:var(--orange);border-color:rgba(240,136,62,.35)}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;align-items:center;justify-content:center;z-index:200;padding:16px}
+.overlay.open{display:flex}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:12px;width:640px;max-width:100%;max-height:90vh;display:flex;flex-direction:column;overflow:hidden}
+.mh{padding:13px 16px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;font-weight:600;background:var(--surface2)}
+.mb{padding:16px;overflow-y:auto;display:flex;flex-direction:column;gap:12px}
+.mf{padding:12px 16px;border-top:1px solid var(--border);display:flex;gap:8px;justify-content:flex-end;background:var(--surface2);flex-wrap:wrap}
+.warns{display:flex;flex-direction:column;gap:6px}
+.warn{font-size:12.5px;background:rgba(210,153,34,.1);border:1px solid rgba(210,153,34,.35);color:#e3b341;border-radius:7px;padding:8px 11px}
+.toasts{position:fixed;bottom:18px;right:18px;display:flex;flex-direction:column;gap:8px;z-index:300}
+.toast{background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--green);border-radius:8px;padding:10px 14px;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.4);max-width:320px}
+.toast.e{border-left-color:var(--red)}
+footer{max-width:1200px;margin:0 auto;padding:0 20px 30px;font-size:12px;color:var(--text3);line-height:1.7}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--border)}
+.tabs button{background:none;border:none;border-bottom:2px solid transparent;color:var(--text2);font:inherit;font-size:13px;padding:8px 12px;cursor:pointer;margin-bottom:-1px}
+.tabs button.on{color:var(--accent);border-bottom-color:var(--accent)}
+.res-wrap{display:grid;grid-template-columns:260px 1fr;gap:16px}
+.res-item{padding:9px 11px;border:1px solid var(--border);border-radius:7px;cursor:pointer;background:var(--surface2)}
+.res-item.on{border-color:var(--accent)}
+pre.draft{white-space:pre-wrap;font-family:inherit;font-size:13px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:12px;max-height:340px;overflow:auto}
+@media (max-width:820px){
+  .stats{grid-template-columns:1fr 1fr}
+  .grid2,.res-wrap{grid-template-columns:1fr}
+  .apps-table{display:none}
+  .apps-cards{display:flex}
+}
+@media (max-width:560px){
+  .hbar{padding:0 12px;gap:8px}
+  .logo span{display:none}
+  main{padding:16px 12px 32px}
+  .fgrid{grid-template-columns:1fr}
+  .overlay{padding:0}
+  .modal{max-height:100vh;height:100%;border-radius:0}
+  .sv{font-size:22px}
+  .toasts{left:12px;right:12px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="hbar">
+    <div class="logo"><i>✓</i><span>HireTrak</span></div>
+    <nav id="nav">
+      <button data-p="dash" class="on">Dashboard</button>
+      <button data-p="apps">Applications</button>
+      <button data-p="stats">Stats</button>
+      <button data-p="resumes">Resumes</button>
+      <button data-p="boards">Job boards</button>
+      <button data-p="data">Settings &amp; backup</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+<!-- DASHBOARD -->
+<section class="panel on" id="p-dash">
+  <div class="ph">
+    <div><div class="pt">Your job search</div><div class="ps" id="dash-sub">Track applications, follow up on time and see what is working.</div></div>
+    <div class="acts"><button class="btn p" onclick="openApp()">+ Add application</button></div>
+  </div>
+  <div class="note" id="privacy-note">🔒 Your data never leaves this browser unless you export it. HireTrak has no account, no server and no tracking. Use <a href="#" onclick="go('data');return false;">Settings &amp; backup</a> to save a backup file.</div>
+  <div class="card" id="welcome" style="display:none">
+    <div class="ct">Welcome to HireTrak</div>
+    <div class="ps" style="margin-bottom:12px">Tell HireTrak what you are looking for. You can change this any time.</div>
+    <div class="fgrid">
+      <div class="field"><label for="w-role">Target role</label><input id="w-role" placeholder="e.g. Customer service, remote"></div>
+      <div class="field"><label for="w-hours">Hours</label><select id="w-hours"><option>Full-time</option><option>Part-time</option><option>Either</option></select></div>
+      <div class="field"><label for="w-loc">Location</label><input id="w-loc" placeholder="e.g. Remote, or Dayton, OH"></div>
+      <div class="field"><label for="w-goal">Applications per week goal</label><input id="w-goal" type="number" min="1" max="100" value="10"></div>
+    </div>
+    <div class="acts" style="margin-top:14px">
+      <button class="btn p" onclick="saveWelcome()">Start tracking</button>
+      <button class="btn" onclick="loadSample()">Try it with made-up sample data</button>
+    </div>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="sl">This week</div><div class="sv" id="d-week">0</div><div class="ss" id="d-week-s">of 10 goal</div><div class="goal"><b id="d-goal" style="width:0"></b></div></div>
+    <div class="stat"><div class="sl">Applied</div><div class="sv" id="d-applied" style="color:var(--accent)">0</div><div class="ss">all time</div></div>
+    <div class="stat"><div class="sl">Reply rate</div><div class="sv" id="d-reply" style="color:var(--green)">–</div><div class="ss" id="d-reply-s">any reply ÷ applied</div></div>
+    <div class="stat"><div class="sl">Interviews</div><div class="sv" id="d-int" style="color:var(--purple)">0</div><div class="ss" id="d-int-s">interview rate –</div></div>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <div class="ct">Follow-ups due <span class="pill st-Applied" id="d-due-n">0</span></div>
+      <div class="list" id="d-due"></div>
+    </div>
+    <div class="card">
+      <div class="ct">What the numbers say</div>
+      <div class="list" id="d-tips"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="ct">Recently updated <button class="btn sm" onclick="go('apps')">See all</button></div>
+    <div class="list" id="d-recent"></div>
+  </div>
+</section>
+
+<!-- APPLICATIONS -->
+<section class="panel" id="p-apps">
+  <div class="ph">
+    <div><div class="pt">Applications</div><div class="ps">One row per job. HireTrak never applies for you: you apply on the job site yourself.</div></div>
+    <div class="acts"><button class="btn" onclick="openQuick()">Paste a job</button><button class="btn p" onclick="openApp()">+ Add application</button></div>
+  </div>
+  <div class="filters">
+    <input id="f-q" type="search" placeholder="Search company, title, notes" oninput="renderApps()" style="min-width:200px;flex:1">
+    <select id="f-st" onchange="renderApps()"><option value="">All statuses</option></select>
+    <select id="f-sort" onchange="renderApps()"><option value="updated">Recently updated</option><option value="applied">Date applied</option><option value="follow">Follow-up date</option><option value="company">Company A-Z</option></select>
+  </div>
+  <div class="card">
+    <div class="apps-table tw" id="apps-table"></div>
+    <div class="apps-cards" id="apps-cards"></div>
+  </div>
+</section>
+
+<!-- STATS -->
+<section class="panel" id="p-stats">
+  <div class="ph"><div><div class="pt">Stats</div><div class="ps">Counted from the applications in this browser. A reply means the job reached Screen, Interview, Offer or Rejected.</div></div></div>
+  <div class="stats">
+    <div class="stat"><div class="sl">Reply rate</div><div class="sv" id="s-reply">–</div><div class="ss" id="s-reply-s"></div></div>
+    <div class="stat"><div class="sl">Interview rate</div><div class="sv" id="s-int">–</div><div class="ss" id="s-int-s"></div></div>
+    <div class="stat"><div class="sl">Offer rate</div><div class="sv" id="s-off">–</div><div class="ss" id="s-off-s"></div></div>
+    <div class="stat"><div class="sl">Days to first reply</div><div class="sv" id="s-days">–</div><div class="ss">median</div></div>
+  </div>
+  <div class="grid2">
+    <div class="card"><div class="ct">Applications per week</div><div class="bars" id="s-bars"></div><div class="ss" id="s-bars-s" style="margin-top:8px"></div></div>
+    <div class="card"><div class="ct">No reply after 21 days <span class="pill st-Ghosted" id="s-ghost-n">0</span></div><div class="list" id="s-ghost"></div></div>
+  </div>
+  <div class="card"><div class="ct">Replies by job board</div><div class="tw" id="s-board"></div></div>
+  <div class="grid2">
+    <div class="card"><div class="ct">Replies by job title</div><div class="tw" id="s-title"></div></div>
+    <div class="card"><div class="ct">Replies by resume version</div><div class="tw" id="s-res"></div></div>
+  </div>
+</section>
+
+<!-- RESUMES -->
+<section class="panel" id="p-resumes">
+  <div class="ph">
+    <div><div class="pt">Resumes</div><div class="ps">Keep one master resume and make a copy for each kind of job. Saved in this browser only.</div></div>
+    <div class="acts"><button class="btn" onclick="newResume(true)">Copy master</button><button class="btn p" onclick="newResume(false)">+ New resume</button></div>
+  </div>
+  <div class="res-wrap">
+    <div class="card"><div class="ct">Your versions</div><div class="list" id="res-list"></div></div>
+    <div class="card" id="res-editor"></div>
+  </div>
+  <div class="card">
+    <div class="ct">Tailor a resume to a job</div>
+    <div class="ps" style="margin-bottom:10px">Paste a job posting to see which of its words are already in your resume. Only add a missing word if it is true for you. HireTrak never adds facts for you.</div>
+    <div class="fgrid">
+      <div class="field"><label for="t-res">Resume</label><select id="t-res"></select></div>
+      <div class="field"><label for="t-app">Or use a saved application's posting</label><select id="t-app" onchange="pickTailorApp()"><option value="">Choose…</option></select></div>
+      <div class="field full"><label for="t-post">Job posting text</label><textarea id="t-post" placeholder="Paste the job description here"></textarea></div>
+    </div>
+    <div class="acts" style="margin-top:10px"><button class="btn p" onclick="runTailor()">Compare words</button><button class="btn" onclick="copyPrompt()">Copy a prompt for your own AI</button></div>
+    <div id="t-out" style="margin-top:12px"></div>
+    <div class="ss" style="margin-top:10px">The prompt holds your resume and the posting. Whichever AI service you paste it into will see that text. HireTrak sends nothing anywhere.</div>
+  </div>
+</section>
+
+<!-- BOARDS -->
+<section class="panel" id="p-boards">
+  <div class="ph">
+    <div><div class="pt">Job boards</div><div class="ps">Links you open yourself. HireTrak never signs in, posts or applies on these sites.</div></div>
+    <div class="acts"><button class="btn p" onclick="openBoard()">+ Add a board</button></div>
+  </div>
+  <div class="boards" id="boards"></div>
+  <div class="note w">⚠️ Job scam signs HireTrak checks for: pay to start or to buy equipment, chat-only interviews on WhatsApp or Telegram, pay for liking or rating things, a personal email address for a company job, pay far above normal, and requests for bank or ID details before an offer. The FTC's rule of thumb: never pay anyone to get paid. Warnings never block you from saving.</div>
+</section>
+
+<!-- DATA -->
+<section class="panel" id="p-data">
+  <div class="ph"><div><div class="pt">Settings &amp; backup</div><div class="ps">Everything is stored in this browser on this device.</div></div></div>
+  <div class="card">
+    <div class="ct">Your search</div>
+    <div class="fgrid">
+      <div class="field"><label for="s-role">Target role</label><input id="s-role"></div>
+      <div class="field"><label for="s-hours">Hours</label><select id="s-hours"><option>Full-time</option><option>Part-time</option><option>Either</option></select></div>
+      <div class="field"><label for="s-loc">Location</label><input id="s-loc"></div>
+      <div class="field"><label for="s-goal">Applications per week goal</label><input id="s-goal" type="number" min="1" max="100"></div>
+      <div class="field"><label for="s-fu">Follow up after applying (days)</label><input id="s-fu" type="number" min="1" max="60"></div>
+    </div>
+    <div class="acts" style="margin-top:12px"><button class="btn p" onclick="saveSettings()">Save settings</button></div>
+  </div>
+  <div class="card">
+    <div class="ct">Back up and restore</div>
+    <div class="ps" style="margin-bottom:12px">Clearing your browser data deletes HireTrak's data too. Save a backup file now and then, and use Restore to move to another device.</div>
+    <div class="acts">
+      <button class="btn g" onclick="backup()">⬇ Back up to a file</button>
+      <label class="btn" for="restore-file">⬆ Restore from a file</label>
+      <input type="file" id="restore-file" accept=".json,application/json" style="display:none" onchange="restorePick(this)">
+    </div>
+    <div class="ss" id="last-backup" style="margin-top:10px"></div>
+  </div>
+  <div class="card">
+    <div class="ct">Clear data</div>
+    <div class="acts">
+      <button class="btn" onclick="removeSample()">Remove sample data</button>
+      <button class="btn d" onclick="askConfirm('Delete everything?','This removes all applications, resumes, boards and settings from this browser. Save a backup first if you may want them back.','Delete everything',wipeAll)">Delete everything</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="ct">Privacy</div>
+    <div class="ps" style="line-height:1.7">HireTrak is one web page. Your applications, resumes and settings are saved in this browser's own storage (IndexedDB) and are never sent to anyone. There is no account, no analytics and no cookies. A backup file holds everything in plain text, so keep it somewhere private. The "Copy a prompt" button only copies text to your clipboard; if you paste it into an AI service, that service sees it.</div>
+  </div>
+</section>
+</main>
+
+<footer>
+  HireTrak is a free job search tracker. It never applies, posts or sends messages for you. <a href="../">Join the HireTrak tester group</a>.
+</footer>
+
+<!-- APPLICATION MODAL -->
+<div class="overlay" id="m-app">
+  <div class="modal">
+    <div class="mh"><span id="m-app-t">Add application</span><button class="btn sm" onclick="closeM('m-app')">✕</button></div>
+    <div class="mb">
+      <div class="warns" id="a-warns"></div>
+      <div class="fgrid">
+        <div class="field"><label for="a-company">Company</label><input id="a-company" oninput="liveScam()"></div>
+        <div class="field"><label for="a-title">Job title</label><input id="a-title" oninput="liveScam()"></div>
+        <div class="field full"><label for="a-link">Job link</label><input id="a-link" type="url" placeholder="https://" oninput="guessBoard();liveScam()"></div>
+        <div class="field"><label for="a-board">Job board</label><select id="a-board"></select></div>
+        <div class="field"><label for="a-status">Status</label><select id="a-status"></select></div>
+        <div class="field"><label for="a-applied">Date applied</label><input id="a-applied" type="date"></div>
+        <div class="field"><label for="a-follow">Next follow-up</label><input id="a-follow" type="date"></div>
+        <div class="field"><label for="a-resume">Resume version used</label><select id="a-resume"></select></div>
+        <div class="field"><label for="a-pay">Pay</label><input id="a-pay" placeholder="e.g. $20/hr" oninput="liveScam()"></div>
+        <div class="field full"><label for="a-contact">Contact</label><input id="a-contact" placeholder="Name and email or phone of the recruiter" oninput="liveScam()"></div>
+        <div class="field full"><label for="a-notes">Notes</label><textarea id="a-notes" oninput="liveScam()"></textarea></div>
+        <div class="field full"><label for="a-post">Job posting text (optional, used for scam checks and tailoring)</label><textarea id="a-post" oninput="liveScam()"></textarea></div>
+      </div>
+      <div class="ss" id="a-hist"></div>
+    </div>
+    <div class="mf">
+      <button class="btn d" id="a-del" onclick="delApp()">Delete</button>
+      <span style="flex:1"></span>
+      <button class="btn" onclick="closeM('m-app')">Cancel</button>
+      <button class="btn p" onclick="saveApp()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- QUICK ADD -->
+<div class="overlay" id="m-quick">
+  <div class="modal">
+    <div class="mh"><span>Paste a job</span><button class="btn sm" onclick="closeM('m-quick')">✕</button></div>
+    <div class="mb">
+      <div class="ps">Paste a job link, the job description, or both. HireTrak fills in what it can and checks for scam signs.</div>
+      <textarea id="q-text" style="min-height:180px" placeholder="https://… or the job description"></textarea>
+    </div>
+    <div class="mf"><button class="btn" onclick="closeM('m-quick')">Cancel</button><button class="btn p" onclick="quickGo()">Continue</button></div>
+  </div>
+</div>
+
+<!-- BOARD MODAL -->
+<div class="overlay" id="m-board">
+  <div class="modal">
+    <div class="mh"><span>Add a job board</span><button class="btn sm" onclick="closeM('m-board')">✕</button></div>
+    <div class="mb">
+      <div class="field"><label for="b-name">Name</label><input id="b-name"></div>
+      <div class="field"><label for="b-url">Web address</label><input id="b-url" type="url" placeholder="https://"></div>
+    </div>
+    <div class="mf"><button class="btn" onclick="closeM('m-board')">Cancel</button><button class="btn p" onclick="saveBoard()">Add</button></div>
+  </div>
+</div>
+
+<!-- DRAFT MODAL -->
+<div class="overlay" id="m-draft">
+  <div class="modal">
+    <div class="mh"><span id="m-draft-t">Follow-up note</span><button class="btn sm" onclick="closeM('m-draft')">✕</button></div>
+    <div class="mb">
+      <div class="ps">A starting point. Edit it, then send it yourself from your own email. HireTrak sends nothing.</div>
+      <textarea id="draft-text" style="min-height:240px"></textarea>
+    </div>
+    <div class="mf"><button class="btn" onclick="closeM('m-draft')">Close</button><button class="btn p" onclick="copyText(document.getElementById('draft-text').value)">Copy</button></div>
+  </div>
+</div>
+
+<!-- CONFIRM MODAL -->
+<div class="overlay" id="m-confirm">
+  <div class="modal" style="width:440px">
+    <div class="mh"><span id="c-title">Are you sure?</span><button class="btn sm" onclick="closeM('m-confirm')">✕</button></div>
+    <div class="mb"><div class="ps" id="c-body" style="line-height:1.6"></div></div>
+    <div class="mf"><button class="btn" onclick="closeM('m-confirm')">Cancel</button><button class="btn d" id="c-ok">OK</button></div>
+  </div>
+</div>
+
+<div class="toasts" id="toasts"></div>
+
+<script>
+'use strict';
+/* ---------- constants ---------- */
+const STATUSES=['Saved','Applied','Screen','Interview','Offer','Rejected','Ghosted'];
+const REPLY=['Screen','Interview','Offer','Rejected'];
+const INTERVIEW=['Interview','Offer'];
+const DEFAULT_BOARDS=[
+  {name:'Indeed',url:'https://www.indeed.com/'},
+  {name:'LinkedIn',url:'https://www.linkedin.com/jobs/'},
+  {name:'ZipRecruiter',url:'https://www.ziprecruiter.com/'},
+  {name:'Glassdoor',url:'https://www.glassdoor.com/Job/'},
+  {name:'FlexJobs',url:'https://www.flexjobs.com/'},
+  {name:'USAJobs',url:'https://www.usajobs.gov/'},
+  {name:'OhioMeansJobs',url:'https://ohiomeansjobs.ohio.gov/'},
+  {name:'Remote.co',url:'https://remote.co/remote-jobs/'},
+  {name:'Wellfound',url:'https://wellfound.com/jobs'},
+  {name:'Snagajob',url:'https://www.snagajob.com/'},
+  {name:'Company website',url:''},
+  {name:'Referral',url:''},
+  {name:'Other',url:''}
+];
+const DOMAIN_BOARD={'indeed.':'Indeed','linkedin.':'LinkedIn','ziprecruiter.':'ZipRecruiter','glassdoor.':'Glassdoor','flexjobs.':'FlexJobs','usajobs.':'USAJobs','ohiomeansjobs.':'OhioMeansJobs','remote.co':'Remote.co','wellfound.':'Wellfound','snagajob.':'Snagajob'};
+
+/* ---------- storage (IndexedDB, falls back to localStorage) ---------- */
+const DB_NAME='hiretrak',STORE='kv';
+let db=null;
+function openDB(){return new Promise(res=>{
+  try{const r=indexedDB.open(DB_NAME,1);
+    r.onupgradeneeded=()=>r.result.createObjectStore(STORE);
+    r.onsuccess=()=>{db=r.result;res()};r.onerror=()=>res();
+  }catch(e){res()}
+})}
+function dbGet(k){return new Promise(res=>{
+  if(!db){try{res(JSON.parse(localStorage.getItem('hiretrak.'+k)))}catch(e){res(null)}return}
+  const r=db.transaction(STORE).objectStore(STORE).get(k);r.onsuccess=()=>res(r.result??null);r.onerror=()=>res(null);
+})}
+function dbSet(k,v){return new Promise(res=>{
+  if(!db){try{localStorage.setItem('hiretrak.'+k,JSON.stringify(v))}catch(e){toast('Could not save: '+e.message,true)}res();return}
+  const t=db.transaction(STORE,'readwrite');t.objectStore(STORE).put(v,k);t.oncomplete=()=>res();t.onerror=()=>{toast('Could not save',true);res()};
+})}
+let S={apps:[],resumes:[],boards:[],settings:null,meta:{}};
+async function loadAll(){
+  await openDB();
+  S.apps=(await dbGet('apps'))||[];
+  S.resumes=(await dbGet('resumes'))||[];
+  S.boards=(await dbGet('boards'))||DEFAULT_BOARDS.map(b=>({...b,id:uid()}));
+  S.settings=await dbGet('settings');
+  S.meta=(await dbGet('meta'))||{};
+  if(!S.resumes.length)S.resumes=[{id:uid(),name:'Master resume',text:'',master:true,updated:now()}];
+}
+function persist(...keys){return Promise.all(keys.map(k=>dbSet(k,S[k])))}
+
+/* ---------- helpers ---------- */
+function uid(){return Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4)}
+function now(){return new Date().toISOString()}
+function today(){return ymd(new Date())}
+function ymd(d){const z=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())}
+function parseD(s){if(!s)return null;const [y,m,d]=s.slice(0,10).split('-').map(Number);return new Date(y,m-1,d)}
+function addDays(s,n){const d=parseD(s)||new Date();d.setDate(d.getDate()+n);return ymd(d)}
+function addBizDays(s,n){const d=parseD(s)||new Date();while(n>0){d.setDate(d.getDate()+1);if(d.getDay()!==0&&d.getDay()!==6)n--}return ymd(d)}
+function daysBetween(a,b){return Math.round((parseD(b)-parseD(a))/864e5)}
+function fmtD(s){const d=parseD(s);return d?d.toLocaleDateString(undefined,{month:'short',day:'numeric'}):'–'}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function safeUrl(u){try{const x=new URL(u);return(x.protocol==='https:'||x.protocol==='http:')?x.href:''}catch(e){return''}}
+function pct(a,b){return b?Math.round(a*100/b)+'%':'–'}
+function $(id){return document.getElementById(id)}
+function toast(m,err){const t=document.createElement('div');t.className='toast'+(err?' e':'');t.textContent=m;$('toasts').appendChild(t);setTimeout(()=>t.remove(),3500)}
+function openM(id){$(id).classList.add('open')}
+function closeM(id){$(id).classList.remove('open')}
+document.querySelectorAll('.overlay').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('open')}));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.overlay.open').forEach(o=>o.classList.remove('open'))});
+function askConfirm(title,body,ok,fn){$('c-title').textContent=title;$('c-body').textContent=body;$('c-ok').textContent=ok;$('c-ok').onclick=()=>{closeM('m-confirm');fn()};openM('m-confirm')}
+async function copyText(t){try{await navigator.clipboard.writeText(t);toast('Copied')}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');toast('Copied')}catch(_){toast('Copy failed: select the text and copy it yourself',true)}a.remove()}}
+function settings(){return S.settings||{role:'',hours:'Full-time',loc:'',goal:10,fu:7}}
+
+/* ---------- navigation ---------- */
+function go(p){
+  document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('on',x.id==='p-'+p));
+  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));
+  render();window.scrollTo(0,0);
+}
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>go(b.dataset.p));
+
+/* ---------- scam checks (warn, never block) ---------- */
+const FREE_MAIL=/@(gmail|yahoo|outlook|hotmail|icloud|aol|proton(mail)?|gmx|mail|yandex)\.(com|me|net|ru)\b/i;
+const ENTRY=/\b(data entry|assistant|customer service|admin|administrative|clerk|packer|package|reshipper|shipping|typist|receptionist|virtual assistant|chat support|mystery shopper)\b/i;
+function scamCheck(a){
+  const all=[a.company,a.title,a.link,a.pay,a.contact,a.notes,a.posting].join(' \n ');
+  const w=[];
+  if(/\b(pay|buy|purchase|deposit|fee)\b[^.\n]{0,40}\b(start|training|kit|equipment|laptop|software|onboarding|registration|background check)\b|\bstarter kit\b|\b(send|deposit|cash)\b[^.\n]{0,25}\bcheck\b[^.\n]{0,40}\b(equipment|supplies|vendor)\b/i.test(all))
+    w.push('Asks you to pay, or to buy equipment, before you start. Real employers pay you, not the other way around.');
+  if(/\b(whats\s?app|telegram|signal app|google hangouts|wickr)\b|\binterview\b[^.\n]{0,30}\b(chat|text message|texting)\b/i.test(all))
+    w.push('Interview by chat app or text only (WhatsApp, Telegram and similar). This is a common scam sign.');
+  if(/\b(like|rate|rating|review|boost|optimi[sz]e)\b[^.\n]{0,30}\b(videos?|products?|hotels?|apps?|orders?|posts?)\b[^.\n]{0,60}\b(earn|commission|paid|per task|daily)\b|\btask[- ]based\b[^.\n]{0,40}\b(commission|earn)\b/i.test(all))
+    w.push('Pays you to like, rate or review things. These "task" jobs are a common scam.');
+  if(FREE_MAIL.test(a.contact||'')||FREE_MAIL.test(a.posting||''))
+    if(a.company&&!/self|freelance|private/i.test(a.company))w.push('Uses a personal email address (like Gmail or Yahoo) for a company job. Check the company\'s real website.');
+  const hr=(all.match(/\$\s?(\d{2,3}(?:\.\d+)?)\s?(?:\/|per|an?)\s?(?:hr|hour)/i)||[])[1];
+  const wk=(all.match(/\$\s?(\d{1,2},?\d{3})\s?(?:\/|per|a)\s?(?:wk|week)/i)||[])[1];
+  if(ENTRY.test(all)&&((hr&&parseFloat(hr)>=45)||(wk&&parseFloat(wk.replace(',',''))>=2000)))
+    w.push('Pay looks far above normal for this kind of job. Very high pay for easy work is a scam sign.');
+  if(/\b(bank account|routing number|account number|social security|ssn|driver'?s licen[cs]e|passport|id card|photo of your id|credit card)\b/i.test(all))
+    w.push('Mentions bank, ID or Social Security details. Never give these before you have a written offer you have checked.');
+  if(/\b(bitcoin|crypto|usdt|gift cards?|zelle|cash app|western union|money ?gram)\b/i.test(all))
+    w.push('Mentions crypto, gift cards or money transfer apps. Employers do not pay or charge you this way.');
+  return w;
+}
+function renderWarns(el,w){el.innerHTML=w.map(x=>'<div class="warn">⚠️ '+esc(x)+'</div>').join('')}
+
+/* ---------- applications ---------- */
+let editing=null;
+function fillSelects(){
+  const bsel=$('a-board');bsel.innerHTML=S.boards.map(b=>'<option>'+esc(b.name)+'</option>').join('');
+  $('a-status').innerHTML=STATUSES.map(s=>'<option>'+s+'</option>').join('');
+  $('a-resume').innerHTML='<option value="">–</option>'+S.resumes.map(r=>'<option value="'+esc(r.id)+'">'+esc(r.name)+'</option>').join('');
+  const fs=$('f-st');const cur=fs.value;fs.innerHTML='<option value="">All statuses</option>'+STATUSES.map(s=>'<option'+(s===cur?' selected':'')+'>'+s+'</option>').join('');
+}
+function readForm(){return{company:$('a-company').value.trim(),title:$('a-title').value.trim(),link:$('a-link').value.trim(),board:$('a-board').value,status:$('a-status').value,applied:$('a-applied').value,followUp:$('a-follow').value,resumeId:$('a-resume').value,pay:$('a-pay').value.trim(),contact:$('a-contact').value.trim(),notes:$('a-notes').value,posting:$('a-post').value}}
+function liveScam(){renderWarns($('a-warns'),scamCheck(readForm()))}
+function guessBoard(){const l=$('a-link').value.toLowerCase();for(const k in DOMAIN_BOARD){if(l.includes(k)){const n=DOMAIN_BOARD[k];if(S.boards.some(b=>b.name===n))$('a-board').value=n;return}}}
+function openApp(id,prefill){
+  fillSelects();editing=id?S.apps.find(a=>a.id===id):null;
+  const a=editing||Object.assign({status:'Applied',applied:today(),board:S.boards[0]?.name||'Other',resumeId:(S.resumes.find(r=>r.master)||{}).id||''},prefill||{});
+  $('m-app-t').textContent=editing?'Edit application':'Add application';
+  $('a-company').value=a.company||'';$('a-title').value=a.title||'';$('a-link').value=a.link||'';
+  if(a.board&&!S.boards.some(b=>b.name===a.board)){$('a-board').insertAdjacentHTML('beforeend','<option>'+esc(a.board)+'</option>')}
+  $('a-board').value=a.board||'Other';$('a-status').value=a.status||'Applied';$('a-applied').value=a.applied||'';$('a-follow').value=a.followUp||'';
+  $('a-resume').value=a.resumeId||'';$('a-pay').value=a.pay||'';$('a-contact').value=a.contact||'';$('a-notes').value=a.notes||'';$('a-post').value=a.posting||'';
+  $('a-del').style.display=editing?'':'none';
+  $('a-hist').textContent=editing&&editing.history?.length?'History: '+editing.history.map(h=>h.status+' '+fmtD(h.date)).join(' → '):'';
+  if(!editing&&prefill)guessBoard();
+  liveScam();openM('m-app');setTimeout(()=>$('a-company').focus(),50);
+}
+async function saveApp(){
+  const f=readForm();
+  if(!f.company&&!f.title){toast('Add at least a company or a job title',true);return}
+  const st=settings();
+  if(f.status!=='Saved'&&!f.applied)f.applied=today();
+  const prev=editing?editing.status:null;
+  if(f.status!==prev){
+    if(f.status==='Applied'&&!f.followUp)f.followUp=addDays(f.applied||today(),+st.fu||7);
+    if(f.status==='Interview'&&(prev!=='Interview'))f.followUp=addBizDays(today(),5);
+    if(['Offer','Rejected','Ghosted'].includes(f.status)&&f.followUp&&f.followUp<=today())f.followUp='';
+  }
+  f.flags=scamCheck(f);
+  if(editing){
+    if(f.status!==prev)editing.history=(editing.history||[]).concat({status:f.status,date:today()});
+    Object.assign(editing,f,{updated:now()});
+  }else{
+    S.apps.push(Object.assign({id:uid(),created:now(),updated:now(),history:[{status:f.status,date:f.status==='Saved'?today():(f.applied||today())}]},f));
+  }
+  await persist('apps');closeM('m-app');render();
+  toast(f.flags.length?'Saved, with '+f.flags.length+' scam warning'+(f.flags.length>1?'s':''):'Saved');
+}
+function delApp(){if(!editing)return;const e=editing;askConfirm('Delete this application?',(e.company||'')+' '+(e.title||''),'Delete',async()=>{S.apps=S.apps.filter(a=>a.id!==e.id);await persist('apps');closeM('m-app');render();toast('Deleted')})}
+async function setStatus(id,st){
+  const a=S.apps.find(x=>x.id===id);if(!a||a.status===st)return;
+  editing=a;fillSelects();openApp(id);$('a-status').value=st;await saveApp();
+}
+function openQuick(){$('q-text').value='';openM('m-quick');setTimeout(()=>$('q-text').focus(),50)}
+function quickGo(){
+  const t=$('q-text').value.trim();if(!t){toast('Paste a link or job text first',true);return}
+  const urlM=t.match(/https?:\/\/[^\s<>"]+/);const link=urlM?urlM[0]:'';
+  const rest=t.replace(link,'').trim();
+  const lines=rest.split(/\n+/).map(s=>s.trim()).filter(Boolean);
+  const p={link,posting:rest};
+  if(lines[0]&&lines[0].length<90)p.title=lines[0];
+  const atM=rest.match(/\b(?:at|company:)\s+([A-Z][\w&.,' -]{1,50})/);if(atM)p.company=atM[1].replace(/[.,]\s*$/,'').trim();
+  const payM=rest.match(/\$\s?\d[\d,.]*(?:\s?-\s?\$?\d[\d,.]*)?\s?(?:\/|per|an?)\s?(?:hr|hour|year|yr|week)/i);if(payM)p.pay=payM[0];
+  closeM('m-quick');openApp(null,p);
+}
+
+function filteredApps(){
+  const q=$('f-q').value.toLowerCase(),st=$('f-st').value,so=$('f-sort').value;
+  let l=S.apps.filter(a=>(!st||a.status===st)&&(!q||[a.company,a.title,a.notes,a.board,a.contact].join(' ').toLowerCase().includes(q)));
+  const k={updated:a=>a.updated||'',applied:a=>a.applied||'',follow:a=>a.followUp||'9999',company:a=>(a.company||'').toLowerCase()}[so]||(a=>a.updated||'');
+  l.sort((a,b)=>{const x=k(a),y=k(b);return so==='updated'||so==='applied'?(x<y?1:x>y?-1:0):(x>y?1:x<y?-1:0)});
+  return l;
+}
+function resName(id){return(S.resumes.find(r=>r.id===id)||{}).name||''}
+function statusSel(a){return '<select aria-label="Status" onchange="setStatus(\''+a.id+'\',this.value)" style="width:auto;padding:3px 6px;font-size:12px">'+STATUSES.map(s=>'<option'+(s===a.status?' selected':'')+'>'+s+'</option>').join('')+'</select>'}
+function linkHtml(a,label){const u=safeUrl(a.link);return u?'<a href="'+esc(u)+'" target="_blank" rel="noopener noreferrer">'+label+'</a>':''}
+function renderApps(){
+  const l=filteredApps();
+  if(!S.apps.length){const e='<div class="empty">No applications yet.<br><br><button class="btn p" onclick="openApp()">+ Add your first application</button></div>';$('apps-table').innerHTML=e;$('apps-cards').innerHTML=e;return}
+  if(!l.length){$('apps-table').innerHTML=$('apps-cards').innerHTML='<div class="empty">Nothing matches that search.</div>';return}
+  const td=today();
+  $('apps-table').innerHTML='<table><thead><tr><th>Company</th><th>Title</th><th>Board</th><th>Applied</th><th>Status</th><th>Follow-up</th><th>Pay</th><th></th></tr></thead><tbody>'+l.map(a=>'<tr>'+
+    '<td><strong>'+esc(a.company||'–')+'</strong>'+(a.flags?.length?'<span class="flag" title="'+esc(a.flags.join(' '))+'">⚠ '+a.flags.length+'</span>':'')+'</td>'+
+    '<td>'+esc(a.title||'–')+' '+linkHtml(a,'↗')+'</td><td>'+esc(a.board||'')+'</td><td>'+fmtD(a.applied)+'</td><td>'+statusSel(a)+'</td>'+
+    '<td'+(a.followUp&&a.followUp<=td?' style="color:var(--orange);font-weight:600"':'')+'>'+fmtD(a.followUp)+'</td><td>'+esc(a.pay||'')+'</td>'+
+    '<td><button class="btn sm" onclick="openApp(\''+a.id+'\')">Edit</button></td></tr>').join('')+'</tbody></table>';
+  $('apps-cards').innerHTML=l.map(a=>'<div class="acard"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><div><h4>'+esc(a.company||'–')+(a.flags?.length?'<span class="flag">⚠ '+a.flags.length+'</span>':'')+'</h4><div class="small">'+esc(a.title||'')+' '+linkHtml(a,'↗')+'</div></div><span class="pill st-'+a.status+'">'+a.status+'</span></div>'+
+    '<div class="small muted" style="margin:6px 0">'+esc(a.board||'')+' · applied '+fmtD(a.applied)+(a.followUp?' · follow up '+fmtD(a.followUp):'')+(a.pay?' · '+esc(a.pay):'')+'</div>'+
+    '<div style="display:flex;gap:8px;align-items:center">'+statusSel(a)+'<button class="btn sm" onclick="openApp(\''+a.id+'\')">Edit</button></div></div>').join('');
+}
+
+/* ---------- follow-ups ---------- */
+function dueList(){const td=today();return S.apps.filter(a=>a.followUp&&a.followUp<=td&&['Applied','Screen','Interview','Saved'].includes(a.status)).sort((a,b)=>a.followUp<b.followUp?-1:1)}
+function draftNote(id){
+  const a=S.apps.find(x=>x.id===id);if(!a)return;
+  const who=(a.contact||'').split(/[,<(@]/)[0].trim().split(' ')[0]||'Hiring team';
+  let t;
+  if(a.status==='Interview')t=`Hi ${who},\n\nThank you for talking with me about the ${a.title||'role'} at ${a.company||'your company'}. I enjoyed learning more about the team, and I am still very interested.\n\n[One sentence about something specific from the interview.]\n\nPlease let me know if you need anything else from me. I look forward to hearing about next steps.\n\nThank you,\n[Your name]`;
+  else t=`Hi ${who},\n\nI applied for the ${a.title||'role'} at ${a.company||'your company'}${a.applied?' on '+fmtD(a.applied):''} and wanted to follow up. I am still very interested and would be glad to share anything else that helps.\n\n[One sentence on why you fit the role.]\n\nThank you for your time,\n[Your name]`;
+  $('m-draft-t').textContent='Follow-up note · '+(a.company||a.title||'');$('draft-text').value=t;openM('m-draft');
+}
+async function fuDone(id,days){const a=S.apps.find(x=>x.id===id);if(!a)return;a.followUp=days?addDays(today(),days):'';a.updated=now();await persist('apps');render();toast(days?'Moved to '+fmtD(a.followUp):'Follow-up cleared')}
+
+/* ---------- stats ---------- */
+function reached(a,set){return set.includes(a.status)||(a.history||[]).some(h=>set.includes(h.status))}
+function appliedApps(){return S.apps.filter(a=>a.status!=='Saved'&&a.applied)}
+function firstReplyDays(a){const h=(a.history||[]).find(h=>REPLY.includes(h.status));return h&&a.applied?daysBetween(a.applied,h.date):null}
+function weekStart(d){const x=new Date(d);const k=(x.getDay()+6)%7;x.setDate(x.getDate()-k);return ymd(x)}
+function computeStats(){
+  const ap=appliedApps(),n=ap.length;
+  const rep=ap.filter(a=>reached(a,REPLY)),int=ap.filter(a=>reached(a,INTERVIEW)),off=ap.filter(a=>reached(a,['Offer']));
+  const days=ap.map(firstReplyDays).filter(x=>x!==null&&x>=0).sort((a,b)=>a-b);
+  const med=days.length?(days.length%2?days[(days.length-1)/2]:Math.round((days[days.length/2-1]+days[days.length/2])/2)):null;
+  const td=today(),ws=weekStart(new Date());
+  const weeks=[];for(let i=7;i>=0;i--){const s=addDays(ws,-7*i);weeks.push({s,e:addDays(s,6),n:0})}
+  ap.forEach(a=>{const w=weeks.find(w=>a.applied>=w.s&&a.applied<=w.e);if(w)w.n++});
+  const ghost=ap.filter(a=>a.status==='Ghosted'||(a.status==='Applied'&&!reached(a,REPLY)&&daysBetween(a.applied,td)>=21));
+  const group=key=>{const m={};ap.forEach(a=>{const k=key(a)||'(none)';m[k]=m[k]||{k,n:0,r:0,i:0};m[k].n++;if(reached(a,REPLY))m[k].r++;if(reached(a,INTERVIEW))m[k].i++});return Object.values(m).sort((a,b)=>b.n-a.n)};
+  return{n,rep:rep.length,int:int.length,off:off.length,med,weeks,thisWeek:weeks[7].n,ghost,
+    byBoard:group(a=>a.board),byTitle:group(a=>(a.title||'').trim().toLowerCase().replace(/\s+/g,' ')),byRes:group(a=>resName(a.resumeId))};
+}
+function groupTable(rows,label){
+  if(!rows.length)return'<div class="empty small">No applied jobs yet.</div>';
+  return'<table><thead><tr><th>'+label+'</th><th>Applied</th><th>Replies</th><th>Reply rate</th><th>Interviews</th></tr></thead><tbody>'+rows.slice(0,12).map(r=>'<tr><td>'+esc(r.k)+'</td><td>'+r.n+'</td><td>'+r.r+'</td><td>'+pct(r.r,r.n)+'</td><td>'+r.i+'</td></tr>').join('')+'</tbody></table>';
+}
+function tips(st){
+  const t=[],s=settings();
+  if(!st.n)return['Add the jobs you apply to. Stats appear after your first few applications.'];
+  const goal=+s.goal||10;
+  if(st.thisWeek<goal)t.push(`You have applied to ${st.thisWeek} of your ${goal} jobs this week.`);else t.push(`You reached your goal of ${goal} applications this week.`);
+  const b=st.byBoard.filter(r=>r.n>=3&&r.k!=='(none)');
+  if(b.length){const best=[...b].sort((x,y)=>y.r/y.n-x.r/x.n)[0];if(best.r)t.push(`${best.k} gets you the most replies: ${best.r} of ${best.n} (${pct(best.r,best.n)}).`)}
+  st.byBoard.filter(r=>r.n>=5&&r.r===0&&r.k!=='(none)').forEach(r=>t.push(`${r.k} has given no replies in ${r.n} applications. Consider spending that time elsewhere.`));
+  const rr=st.byRes.filter(r=>r.n>=3&&r.k!=='(none)');
+  if(rr.length>1){const best=[...rr].sort((x,y)=>y.r/y.n-x.r/x.n)[0];if(best.r)t.push(`Your "${best.k}" resume has the best reply rate (${pct(best.r,best.n)}).`)}
+  if(st.ghost.length)t.push(`${st.ghost.length} application${st.ghost.length>1?'s have':' has'} had no reply in 21 days or more.`);
+  if(st.n>=10&&st.rep/st.n<0.1)t.push('Fewer than 1 in 10 applications get a reply. Tailoring your resume to each posting may help.');
+  return t;
+}
+function renderStats(st){
+  $('s-reply').textContent=pct(st.rep,st.n);$('s-reply-s').textContent=st.rep+' of '+st.n+' applied';
+  $('s-int').textContent=pct(st.int,st.n);$('s-int-s').textContent=st.int+' reached interview';
+  $('s-off').textContent=pct(st.off,st.n);$('s-off-s').textContent=st.off+' offer'+(st.off===1?'':'s');
+  $('s-days').textContent=st.med===null?'–':st.med+(st.med===1?' day':' days');
+  const mx=Math.max(1,...st.weeks.map(w=>w.n));
+  $('s-bars').innerHTML=st.weeks.map(w=>'<div class="bar"><em>'+w.n+'</em><b style="height:'+Math.round(w.n/mx*100)+'%"></b><span>'+fmtD(w.s)+'</span></div>').join('');
+  $('s-bars-s').textContent='Weeks start on Monday. Goal: '+(settings().goal||10)+' per week.';
+  $('s-ghost-n').textContent=st.ghost.length;
+  $('s-ghost').innerHTML=st.ghost.length?st.ghost.slice(0,10).map(a=>'<div class="row"><div class="grow"><b>'+esc(a.company||'–')+'</b> <span class="muted small">'+esc(a.title||'')+' · applied '+fmtD(a.applied)+'</span></div>'+(a.status!=='Ghosted'?'<button class="btn sm" onclick="setStatus(\''+a.id+'\',\'Ghosted\')">Mark ghosted</button>':'')+'</div>').join(''):'<div class="empty small">None. Nice.</div>';
+  $('s-board').innerHTML=groupTable(st.byBoard,'Board');$('s-title').innerHTML=groupTable(st.byTitle,'Title');$('s-res').innerHTML=groupTable(st.byRes,'Resume');
+}
+function renderDash(st){
+  const s=settings();
+  $('welcome').style.display=S.settings?'none':'';
+  $('dash-sub').textContent=s.role?('Looking for: '+s.role+(s.hours?' · '+s.hours:'')+(s.loc?' · '+s.loc:'')):'Track applications, follow up on time and see what is working.';
+  const goal=+s.goal||10;
+  $('d-week').textContent=st.thisWeek;$('d-week-s').textContent='of '+goal+' goal';$('d-goal').style.width=Math.min(100,st.thisWeek/goal*100)+'%';
+  $('d-applied').textContent=st.n;$('d-reply').textContent=pct(st.rep,st.n);$('d-reply-s').textContent=st.rep+' replies';
+  $('d-int').textContent=st.int;$('d-int-s').textContent='interview rate '+pct(st.int,st.n);
+  const due=dueList();$('d-due-n').textContent=due.length;
+  $('d-due').innerHTML=due.length?due.map(a=>'<div class="row"><div class="grow"><b>'+esc(a.company||'–')+'</b> <span class="muted small">'+esc(a.title||'')+' · '+a.status+' · due '+fmtD(a.followUp)+'</span></div><button class="btn sm p" onclick="draftNote(\''+a.id+'\')">Draft note</button><button class="btn sm" onclick="fuDone(\''+a.id+'\',0)">Done</button><button class="btn sm" onclick="fuDone(\''+a.id+'\',3)">+3 days</button></div>').join(''):'<div class="empty small">Nothing due today.</div>';
+  $('d-tips').innerHTML=tips(st).map(t=>'<div class="row small">'+esc(t)+'</div>').join('');
+  const rec=[...S.apps].sort((a,b)=>(b.updated||'')>(a.updated||'')?1:-1).slice(0,5);
+  $('d-recent').innerHTML=rec.length?rec.map(a=>'<div class="row"><div class="grow"><b>'+esc(a.company||'–')+'</b> <span class="muted small">'+esc(a.title||'')+'</span></div><span class="pill st-'+a.status+'">'+a.status+'</span><button class="btn sm" onclick="openApp(\''+a.id+'\')">Edit</button></div>').join(''):'<div class="empty small">No applications yet. <a href="#" onclick="openApp();return false;">Add one</a> or <a href="#" onclick="openQuick();return false;">paste a job</a>.</div>';
+}
+
+/* ---------- resumes ---------- */
+let curRes=null;
+function renderResumes(){
+  if(!curRes||!S.resumes.some(r=>r.id===curRes))curRes=(S.resumes.find(r=>r.master)||S.resumes[0]).id;
+  $('res-list').innerHTML=S.resumes.map(r=>{const used=S.apps.filter(a=>a.resumeId===r.id).length;return'<div class="res-item'+(r.id===curRes?' on':'')+'" onclick="curRes=\''+r.id+'\';renderResumes()"><b>'+esc(r.name)+'</b>'+(r.master?' <span class="pill st-Offer">Master</span>':'')+'<div class="ss">'+(r.text?r.text.length+' characters':'empty')+' · used for '+used+' application'+(used===1?'':'s')+'</div></div>'}).join('');
+  const r=S.resumes.find(x=>x.id===curRes);
+  $('res-editor').innerHTML='<div class="field"><label for="r-name">Name</label><input id="r-name" value="'+esc(r.name)+'"></div>'+
+    '<div class="field" style="margin-top:10px"><label for="r-text">Resume text</label><textarea id="r-text" style="min-height:340px" placeholder="Paste your resume text here">'+esc(r.text)+'</textarea></div>'+
+    '<div class="acts" style="margin-top:10px"><button class="btn p" onclick="saveResume()">Save</button>'+(r.master?'':'<button class="btn" onclick="makeMaster()">Make this the master</button><button class="btn d" onclick="delResume()">Delete</button>')+'<button class="btn" onclick="copyText(document.getElementById(\'r-text\').value)">Copy text</button></div>';
+  const opts=S.resumes.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>').join('');
+  const ts=$('t-res'),tv=ts.value;ts.innerHTML=opts;if(tv&&S.resumes.some(x=>x.id===tv))ts.value=tv;else ts.value=curRes;
+  const ta=$('t-app'),av=ta.value;ta.innerHTML='<option value="">Choose…</option>'+S.apps.filter(a=>a.posting).map(a=>'<option value="'+esc(a.id)+'">'+esc((a.company||'')+' · '+(a.title||''))+'</option>').join('');ta.value=av;
+}
+async function saveResume(){const r=S.resumes.find(x=>x.id===curRes);r.name=$('r-name').value.trim()||'Untitled resume';r.text=$('r-text').value;r.updated=now();await persist('resumes');renderResumes();toast('Resume saved')}
+async function newResume(copy){
+  const m=S.resumes.find(r=>r.master);
+  const r={id:uid(),name:copy?(m.name+' copy'):'New resume',text:copy?m.text:'',master:false,updated:now()};
+  S.resumes.push(r);curRes=r.id;await persist('resumes');renderResumes();go('resumes');$('r-name').focus();
+}
+async function makeMaster(){S.resumes.forEach(r=>r.master=r.id===curRes);await persist('resumes');renderResumes();toast('Master resume changed')}
+function delResume(){const r=S.resumes.find(x=>x.id===curRes);askConfirm('Delete "'+r.name+'"?','Applications that used it keep their other details.','Delete',async()=>{S.resumes=S.resumes.filter(x=>x.id!==r.id);curRes=null;await persist('resumes');renderResumes();toast('Deleted')})}
+function pickTailorApp(){const a=S.apps.find(x=>x.id===$('t-app').value);if(a){$('t-post').value=a.posting||'';if(a.resumeId)$('t-res').value=a.resumeId}}
+const STOP=new Set('about above after again against all also and any are because been before being below between both but can could did does doing down during each few for from further had has have having her here hers him his how into its itself just more most must not now off once only other our ours out over own same she should some such than that the their them then there these they this those through too under until very was were what when where which while who whom why will with would you your yours able across apply applicants candidate candidates company including job jobs looking new one per position role team time work working year years well within strong ability must plus preferred required requirements responsibilities qualifications benefits opportunity employer equal duties skills experience help make may using use etc day days hours week'.split(' '));
+function keywords(t){
+  const words=(t.toLowerCase().match(/[a-z][a-z+#.\-]{2,}/g)||[]).map(w=>w.replace(/[.\-]+$/,'')).filter(w=>w.length>=3&&!STOP.has(w));
+  const c={};words.forEach(w=>c[w]=(c[w]||0)+1);
+  const toks=t.toLowerCase().match(/[a-z][a-z+#]+/g)||[];
+  for(let i=0;i<toks.length-1;i++){if(STOP.has(toks[i])||STOP.has(toks[i+1])||toks[i].length<3||toks[i+1].length<3)continue;const p=toks[i]+' '+toks[i+1];c[p]=(c[p]||0)+1.5}
+  return Object.entries(c).filter(([k,v])=>v>=2||!k.includes(' ')&&v>=1&&k.length>5).sort((a,b)=>b[1]-a[1]).slice(0,30).map(e=>e[0]);
+}
+function runTailor(){
+  const post=$('t-post').value.trim(),r=S.resumes.find(x=>x.id===$('t-res').value);
+  if(!post){toast('Paste a job posting first',true);return}
+  if(!r||!r.text.trim()){toast('That resume is empty. Paste your resume text first.',true);return}
+  const rt=r.text.toLowerCase(),kw=keywords(post);
+  const yes=kw.filter(k=>rt.includes(k)),no=kw.filter(k=>!rt.includes(k));
+  $('t-out').innerHTML='<div class="ps" style="margin-bottom:6px">Already in your resume ('+yes.length+'):</div><div class="kw yes">'+(yes.map(k=>'<span>'+esc(k)+'</span>').join('')||'<span>none</span>')+'</div>'+
+    '<div class="ps" style="margin:10px 0 6px">In the posting but not in your resume ('+no.length+'). Add one only if it is true for you:</div><div class="kw no">'+(no.map(k=>'<span>'+esc(k)+'</span>').join('')||'<span>none</span>')+'</div>';
+}
+function copyPrompt(){
+  const post=$('t-post').value.trim(),r=S.resumes.find(x=>x.id===$('t-res').value);
+  if(!post||!r||!r.text.trim()){toast('Add both a resume and a job posting first',true);return}
+  copyText(`Tailor my resume to the job posting below.\n\nRules:\n- Use only facts that are in my resume. Do not invent skills, numbers, dates, employers, titles or degrees.\n- You may reorder, reword and use the posting's words where they truthfully describe my experience.\n- If the posting asks for something my resume does not show, do not add it. List it at the end as a question for me.\n- Keep it to the same length or shorter.\n\nMY RESUME:\n${r.text}\n\nJOB POSTING:\n${post}`);
+}
+
+/* ---------- boards ---------- */
+function renderBoards(){
+  $('boards').innerHTML=S.boards.map(b=>{const u=safeUrl(b.url);const n=S.apps.filter(a=>a.board===b.name).length;return'<div class="board"><b>'+esc(b.name)+'</b><div class="ss">'+n+' application'+(n===1?'':'s')+' tracked</div><div class="acts">'+(u?'<a class="btn sm" href="'+esc(u)+'" target="_blank" rel="noopener noreferrer">Open site ↗</a>':'')+'<button class="btn sm" onclick="removeBoard(\''+b.id+'\')">Remove</button></div></div>'}).join('');
+}
+function openBoard(){$('b-name').value='';$('b-url').value='';openM('m-board');setTimeout(()=>$('b-name').focus(),50)}
+async function saveBoard(){const name=$('b-name').value.trim(),url=$('b-url').value.trim();if(!name){toast('Add a name',true);return}if(url&&!safeUrl(url)){toast('That web address does not look right',true);return}if(S.boards.some(b=>b.name.toLowerCase()===name.toLowerCase())){toast('You already have that board',true);return}S.boards.push({id:uid(),name,url:safeUrl(url)});await persist('boards');closeM('m-board');render();toast('Board added')}
+async function removeBoard(id){S.boards=S.boards.filter(b=>b.id!==id);await persist('boards');render();toast('Board removed. Applications keep their board name.')}
+
+/* ---------- settings, backup ---------- */
+async function saveWelcome(){S.settings={role:$('w-role').value.trim(),hours:$('w-hours').value,loc:$('w-loc').value.trim(),goal:Math.max(1,+$('w-goal').value||10),fu:7};await persist('settings');render();toast('Settings saved')}
+function fillSettings(){const s=settings();$('s-role').value=s.role||'';$('s-hours').value=s.hours||'Full-time';$('s-loc').value=s.loc||'';$('s-goal').value=s.goal||10;$('s-fu').value=s.fu||7;
+  $('last-backup').textContent=S.meta.lastBackup?'Last backup: '+new Date(S.meta.lastBackup).toLocaleString():'No backup saved from this browser yet.'}
+async function saveSettings(){S.settings={role:$('s-role').value.trim(),hours:$('s-hours').value,loc:$('s-loc').value.trim(),goal:Math.max(1,+$('s-goal').value||10),fu:Math.max(1,+$('s-fu').value||7)};await persist('settings');render();toast('Settings saved')}
+async function backup(){
+  const data={app:'HireTrak',version:1,exported:now(),apps:S.apps,resumes:S.resumes,boards:S.boards,settings:S.settings};
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='hiretrak-backup-'+today()+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);
+  S.meta.lastBackup=now();await persist('meta');fillSettings();toast('Backup file saved');
+}
+function validBackup(d){return d&&d.app==='HireTrak'&&Array.isArray(d.apps)&&Array.isArray(d.resumes)}
+function restorePick(inp){
+  const f=inp.files[0];inp.value='';if(!f)return;
+  if(f.size>20e6){toast('That file is too large to be a HireTrak backup',true);return}
+  const rd=new FileReader();rd.onload=()=>{
+    let d;try{d=JSON.parse(rd.result)}catch(e){toast('That file is not a HireTrak backup',true);return}
+    if(!validBackup(d)){toast('That file is not a HireTrak backup',true);return}
+    askConfirm('Restore this backup?','It has '+d.apps.length+' applications and '+d.resumes.length+' resumes, saved '+(d.exported?new Date(d.exported).toLocaleString():'at an unknown time')+'. It replaces everything now in this browser.','Restore',async()=>{
+      const clean=x=>x&&typeof x==='object'?x:null;
+      S.apps=d.apps.filter(clean).map(a=>Object.assign({id:uid(),history:[]},a,{id:String(a.id||uid())}));
+      S.resumes=d.resumes.filter(clean).map(r=>({id:String(r.id||uid()),name:String(r.name||'Resume'),text:String(r.text||''),master:!!r.master,updated:r.updated||now()}));
+      if(!S.resumes.length)S.resumes=[{id:uid(),name:'Master resume',text:'',master:true,updated:now()}];
+      if(!S.resumes.some(r=>r.master))S.resumes[0].master=true;
+      S.boards=Array.isArray(d.boards)&&d.boards.length?d.boards.filter(clean).map(b=>({id:String(b.id||uid()),name:String(b.name||'Board'),url:safeUrl(b.url||'')})):DEFAULT_BOARDS.map(b=>({...b,id:uid()}));
+      S.settings=clean(d.settings);
+      await persist('apps','resumes','boards','settings');curRes=null;render();toast('Backup restored');
+    });
+  };rd.readAsText(f);
+}
+async function wipeAll(){S.apps=[];S.resumes=[{id:uid(),name:'Master resume',text:'',master:true,updated:now()}];S.boards=DEFAULT_BOARDS.map(b=>({...b,id:uid()}));S.settings=null;S.meta={};await persist('apps','resumes','boards','settings','meta');curRes=null;go('dash');toast('Everything deleted')}
+
+/* ---------- sample data (made up) ---------- */
+async function loadSample(){
+  if(!S.settings)S.settings={role:'Customer service, remote',hours:'Full-time',loc:'Remote',goal:10,fu:7};
+  const m=S.resumes.find(r=>r.master);
+  if(!m.text)m.text='ALEX SAMPLE\nCustomer Support Specialist\n\nSUMMARY\nCustomer support specialist with 4 years of phone and chat support, ticket tracking in Zendesk, and order troubleshooting.\n\nEXPERIENCE\nSupport Agent, Sample Retail Co. (2022 to now)\n- Answered 60+ customer chats and calls a day with a 95% satisfaction score\n- Logged and closed tickets in Zendesk\n\nCashier, Example Market (2020 to 2022)\n- Handled cash and card payments and returns\n\nSKILLS\nZendesk, Microsoft Excel, typing 65 wpm, Spanish (conversational)';
+  const t=new Date(),d=n=>{const x=new Date(t);x.setDate(x.getDate()-n);return ymd(x)};
+  const rows=[
+    ['Northwind Outfitters','Customer Support Specialist','Indeed',d(30),'Interview',[['Applied',d(30)],['Screen',d(24)],['Interview',d(18)]]],
+    ['Contoso Health','Patient Support Rep','Indeed',d(27),'Rejected',[['Applied',d(27)],['Rejected',d(20)]]],
+    ['Fabrikam Software','Chat Support Agent','LinkedIn',d(26),'Applied',[['Applied',d(26)]]],
+    ['Tailspin Travel','Customer Care Associate','ZipRecruiter',d(25),'Applied',[['Applied',d(25)]]],
+    ['Litware Insurance','Member Services Rep','Indeed',d(16),'Screen',[['Applied',d(16)],['Screen',d(12)]]],
+    ['Adventure Works','Support Specialist','LinkedIn',d(12),'Applied',[['Applied',d(12)]]],
+    ['Wide World Importers','Order Support Rep','ZipRecruiter',d(9),'Applied',[['Applied',d(9)]]],
+    ['Proseware','Customer Success Associate','Company website',d(5),'Applied',[['Applied',d(5)]]],
+    ['Blue Yonder Air','Reservations Agent','Indeed',d(2),'Applied',[['Applied',d(2)]]],
+    ['Quick Cash Tasks','Remote Data Entry, $55/hr','Other',d(1),'Saved',[['Saved',d(1)]]]
+  ];
+  rows.forEach(([company,title,board,applied,status,h])=>{
+    const a={id:uid(),sample:true,company,title,board,applied:status==='Saved'?'':applied,status,history:h.map(([s,dt])=>({status:s,date:dt})),link:'',pay:'',contact:'',notes:'Made-up sample row.',posting:'',resumeId:m.id,created:now(),updated:now()};
+    if(status==='Applied')a.followUp=addDays(applied,7);
+    if(status==='Interview')a.followUp=addBizDays(h[h.length-1][1],5);
+    if(company==='Quick Cash Tasks'){a.contact='Hiring desk, quickcash.hr@gmail.com';a.posting='Earn $55/hr doing data entry from home! Interview on Telegram. Buy your starter kit ($89) to begin training.';}
+    a.flags=scamCheck(a);S.apps.push(a);
+  });
+  await persist('apps','resumes','settings');render();toast('Sample data added. Remove it any time in Settings & backup.');
+}
+async function removeSample(){const n=S.apps.filter(a=>a.sample).length;S.apps=S.apps.filter(a=>!a.sample);await persist('apps');render();toast(n?'Removed '+n+' sample rows':'No sample rows to remove')}
+
+/* ---------- render ---------- */
+function render(){
+  const st=computeStats();
+  renderDash(st);renderApps();renderStats(st);renderResumes();renderBoards();fillSettings();fillSelects();
+}
+loadAll().then(render).catch(e=>{console.error(e);toast('HireTrak could not open its storage in this browser: '+e.message,true)});
+</script>
+</body>
+</html>
