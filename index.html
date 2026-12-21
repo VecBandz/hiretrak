@@ -43,6 +43,9 @@ button[disabled]{opacity:.6;cursor:wait}
 .msg{margin-top:14px;font-size:15px;min-height:1.4em}
 .msg.ok{color:#9be3b5}.msg.err{color:var(--rose)}
 .fine{font-size:13px;color:var(--soft);margin-top:14px}
+.full h2{margin-bottom:10px}
+.full p{color:var(--soft);margin:0 0 12px;font-size:16px}
+.full .badge{display:inline-block;font-size:13px;font-weight:600;color:#2a0f18;background:var(--rose);border-radius:999px;padding:4px 12px;margin-bottom:14px}
 @media(prefers-reduced-motion:no-preference){.bar i{transition:width .8s ease}}
 </style>
 </head>
@@ -99,6 +102,8 @@ const boards=[["Indeed",62,true],["LinkedIn",41],["Remote.co",28],["FlexJobs",17
 document.getElementById('bars').innerHTML=boards.map(([n,w,win])=>`<div class="row${win?' win':''}"><span>${n}</span><div class="bar"><i style="width:${w}%"></i></div><span>${Math.round(w/3)}%</span></div>`).join('');
 const f=document.getElementById('f'),msg=document.getElementById('msg'),go=document.getElementById('go');
 const say=(t,c)=>{msg.textContent=t;msg.className='msg '+c};
+const showFull=()=>{f.className='full';f.setAttribute('aria-live','polite');f.innerHTML='<span class="badge">Sign-ups closed</span><h2>Tester sign-ups are full</h2><p>The test user sign-up limit has been reached, so this round of HireTrak testing is no longer taking sign-ups.</p><p>Thanks for your interest. You can still <a href="app/" style="color:inherit;text-decoration:underline">open HireTrak</a> and try it in your browser.</p><p class="fine">Questions? Email <a href="mailto:vecbandz2026@gmail.com" style="color:inherit;text-decoration:underline">vecbandz2026@gmail.com</a>.</p>'};
+fetch(SUPABASE_URL+'/rest/v1/rpc/hiretrak_signup_spots_left',{method:'POST',headers:{'apikey':KEY,'Content-Type':'application/json'},body:'{}'}).then(r=>r.ok?r.json():null).then(n=>{if(n===0)showFull()}).catch(()=>{});
 f.addEventListener('submit',async e=>{
 e.preventDefault();
 const name=f.name.value.trim(),email=f.email.value.trim(),role=f.role.value.trim(),type=f.type.value,agree=f.agree.checked;
@@ -110,7 +115,9 @@ try{
 const r=await fetch(SUPABASE_URL+'/rest/v1/tester_signups',{method:'POST',headers:{'apikey':KEY,'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify({name,email,target_role:role||null,search_type:type,agreed_to_checkins:true})});
 if(r.status===201||r.status===204){f.reset();say("You're on the list. Watch your inbox for the next steps.",'ok')}
 else if(r.status===409){say("That email is already signed up. You're all set.",'ok')}
-else{say('Something went wrong. Please try again in a minute.','err')}
+else{let b='';try{b=await r.text()}catch(_){}
+if(/hiretrak_signup_limit_reached/.test(b)){showFull();return}
+say('Something went wrong. Please try again in a minute.','err')}
 }catch(err){say('This preview can\'t send sign-ups. They go through once the page is on its real website.','err')}
 go.disabled=false;
 });
