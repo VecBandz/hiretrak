@@ -120,6 +120,7 @@ pre.draft{white-space:pre-wrap;font-family:inherit;font-size:13px;background:var
   .fgrid{grid-template-columns:1fr}
   .overlay{padding:0}
   .modal{max-height:100vh;height:100%;border-radius:0}
+  .modal.small{height:auto;max-width:calc(100% - 24px);border-radius:12px}
   .sv{font-size:22px}
   .toasts{left:12px;right:12px}
 }
@@ -367,7 +368,7 @@ pre.draft{white-space:pre-wrap;font-family:inherit;font-size:13px;background:var
 
 <!-- CONFIRM MODAL -->
 <div class="overlay" id="m-confirm">
-  <div class="modal" style="width:440px">
+  <div class="modal small" style="width:440px">
     <div class="mh"><span id="c-title">Are you sure?</span><button class="btn sm" onclick="closeM('m-confirm')">✕</button></div>
     <div class="mb"><div class="ps" id="c-body" style="line-height:1.6"></div></div>
     <div class="mf"><button class="btn" onclick="closeM('m-confirm')">Cancel</button><button class="btn d" id="c-ok">OK</button></div>
