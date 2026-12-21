@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>HireTrak admin</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101624);--ink:light-dark(#131a27,#eef1ff);--soft:light-dark(#5a6478,#a9b3cc);--line:light-dark(#dfe3ee,#263049);--panel:light-dark(#f3f5fc,#161e30);--blue:#2c47f5;--blue2:light-dark(#2c47f5,#9db0ff);--amber:#ffb21f;--red:light-dark(#c62828,#ff8a80);--green:light-dark(#1b7a3d,#7ee2a0)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.15;margin:0 0 .4em}
+h1{font-size:clamp(28px,5vw,44px);font-weight:800}
+h2{font-size:clamp(21px,3vw,27px);font-weight:800}
+h3{font-size:17px;font-weight:700}
+a{color:var(--blue2)}
+.band{padding:clamp(18px,3vw,36px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{background:var(--blue);color:#fff;padding-bottom:22px}
+header .top{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between}
+header .sub{color:#dfe5ff;margin:0}
+header button{background:transparent;color:#fff;border-color:rgba(255,255,255,.55)}
+.big{font-size:clamp(34px,7vw,64px);font-weight:800;line-height:1;margin:.15em 0 .1em}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .scroll{display:flex;gap:4px;padding:8px max(5vw,16px);max-width:1240px;margin:0 auto;overflow-x:auto}
+nav a{flex:none;text-decoration:none;color:var(--ink);padding:10px 14px;border-radius:999px;font-weight:600;font-size:15px}
+nav a.on{background:var(--blue);color:#fff}
+section[data-v]{display:none}section[data-v].show{display:block}
+.grid{display:grid;gap:16px}
+.g4{grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr))}
+.fig{background:var(--panel);border-radius:12px;padding:16px}
+.fig .n{font-size:clamp(28px,4vw,40px);font-weight:800;line-height:1.05}
+.fig .l{color:var(--soft);font-size:14px}
+.fig.hot{background:var(--amber);color:#131a27}.fig.hot .l{color:#3b3320}
+.panel{border:1px solid var(--line);border-radius:12px;padding:16px}
+.muted{color:var(--soft);font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.between{justify-content:space-between}
+button,.btn{font:inherit;font-size:15px;font-weight:600;min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+button.sm{min-height:36px;padding:4px 10px;font-size:14px}
+button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+input,select,textarea{font:inherit;font-size:16px;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%;min-height:44px}
+textarea{min-height:70px}
+label{display:block;font-size:14px;font-weight:600;margin-bottom:10px}
+label input,label select,label textarea{margin-top:4px;font-weight:400}
+.note{background:var(--panel);border-radius:10px;padding:10px 14px;font-size:14px}
+.warn{color:var(--red);font-weight:600}
+.ok{color:var(--green);font-weight:600}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:600;background:var(--panel)}
+.pill.good{background:light-dark(#e6f4ea,#173123);color:var(--green)}
+.pill.mid{background:light-dark(#fff3d6,#3a2c0b);color:light-dark(#7a5300,#ffd27a)}
+.pill.bad{background:light-dark(#fde8e8,#3a1717);color:var(--red)}
+.board{display:grid;grid-template-columns:repeat(6,minmax(220px,1fr));gap:12px;overflow-x:auto;padding-bottom:8px}
+.col{background:var(--panel);border-radius:12px;padding:10px;min-height:120px}
+.col h3{font-size:15px;display:flex;justify-content:space-between;margin:2px 4px 10px}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:10px;font-size:14px}
+.card b{font-size:15px}
+.card .meta{color:var(--soft);font-size:13px;margin:2px 0 6px}
+.card select{min-height:38px;padding:6px;font-size:14px}
+.card details{margin-top:6px}
+.card summary{cursor:pointer;font-weight:600;font-size:13px;min-height:28px}
+.item{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:12px}
+.item .msg{white-space:pre-wrap;word-break:break-word;margin:6px 0}
+.bars .r{display:grid;grid-template-columns:minmax(0,8.5em) minmax(0,1fr) 5em;gap:10px;align-items:center;margin:6px 0;font-size:14px}
+.bars .t{height:14px;background:var(--panel);border-radius:7px;overflow:hidden}
+.bars .t i{display:block;height:100%;background:var(--blue2)}
+.bars .r .v{text-align:right;font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--soft);font-weight:600}
+.scrollx{overflow-x:auto}
+.check{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line)}
+.check input{width:22px;height:22px;min-height:22px;flex:none;margin-top:2px;accent-color:var(--blue)}
+.check.done span{color:var(--soft);text-decoration:line-through}
+.check span{flex:1}
+.gate{background:var(--panel);border-radius:10px;padding:10px 12px;margin-top:10px}
+.gate.met{background:light-dark(#e6f4ea,#173123)}
+.flow{counter-reset:f;list-style:none;padding:0;margin:0}
+.flow li{counter-increment:f;position:relative;padding:10px 12px 10px 52px;margin:8px 0;background:var(--panel);border-radius:10px}
+.flow li::before{content:counter(f);position:absolute;left:12px;top:10px;width:28px;height:28px;border-radius:50%;background:var(--blue);color:#fff;font-weight:700;display:grid;place-items:center;font-size:14px}
+code{font-size:14px;background:var(--panel);padding:1px 6px;border-radius:5px}
+#signin{max-width:480px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw}
+#toast.show{opacity:1}
+.demo{background:var(--amber);color:#131a27;text-align:center;padding:8px;font-weight:600;font-size:14px}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:700px){.board{grid-template-columns:1fr;overflow:visible}.col{min-height:0}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:3px 0}.stack td[data-l]::before{content:attr(data-l) ": ";color:var(--soft)}}
+</style>
+</head>
+<body>
+<div class="demo" id="demoBar" hidden>Sample data, made up to show how the page works. Nothing here is real and nothing is saved.</div>
+<header class="band">
+ <div class="wrap top">
+  <div>
+   <p class="sub">HireTrak admin · tester pilot</p>
+   <div class="big" id="hero">Admin</div>
+   <p class="sub" id="heroSub">Sign in to see your testers and feedback.</p>
+  </div>
+  <div class="row" id="headBtns" hidden>
+   <span class="sub" id="whoami"></span>
+   <button class="sm" id="refresh">Refresh</button>
+   <button class="sm" id="signout">Sign out</button>
+  </div>
+ </div>
+</header>
+
+<main class="band" id="authBox"><div class="wrap">
+ <div id="signin" class="panel">
+  <h2>Sign in</h2>
+  <p class="muted" id="signinMsg">Enter your admin email. You'll get a sign-in email from Supabase. Only the admin address can see any data here.</p>
+  <form id="emailForm">
+   <label>Email<input type="email" id="email" autocomplete="email" required></label>
+   <button class="pri" type="submit" id="sendBtn">Email me a sign-in link</button>
+  </form>
+  <form id="codeForm" hidden style="margin-top:16px">
+   <p class="muted">Open the email and press its link on this device. If the email shows a 6-digit code instead, type it here.</p>
+   <label>Code from the email<input inputmode="numeric" id="code" autocomplete="one-time-code" maxlength="10"></label>
+   <div class="row"><button class="pri" type="submit">Sign in with code</button><button type="button" id="restart">Use another email</button></div>
+  </form>
+  <p class="warn" id="authErr" hidden></p>
+ </div>
+</div></main>
+
+<div id="app" hidden>
+<nav><div class="scroll" id="nav">
+ <a href="#overview">Overview</a><a href="#pipeline">Tester pipeline</a><a href="#feedback">Feedback queue</a><a href="#checkins">Check-in trends</a><a href="#times">Response times</a><a href="#phases">Phases</a><a href="#how">How it works</a><a href="#data">Data</a>
+</div></nav>
+<main class="band"><div class="wrap">
+
+<section data-v="overview">
+ <div id="ovFigs" class="grid g4"></div>
+ <div class="grid g2" style="margin-top:16px">
+  <div class="panel"><h3>Needs you now</h3><div id="ovDue"></div></div>
+  <div class="panel"><h3>Pilot gate</h3><div id="ovGate"></div></div>
+ </div>
+ <p class="muted" id="loaded" style="margin-top:14px"></p>
+</section>
+
+<section data-v="pipeline">
+ <div class="row between"><h2>Tester pipeline</h2><input id="pSearch" placeholder="Search name, email, role" style="max-width:300px"></div>
+ <p class="muted">Change a tester's stage with the menu on their card. The time of each change is saved for you, which feeds Response times.</p>
+ <div class="board" id="board"></div>
+</section>
+
+<section data-v="feedback">
+ <h2>Feedback queue</h2>
+ <div class="row" style="margin-bottom:12px">
+  <select id="fKind" style="max-width:190px"><option value="">Problems and check-ins</option><option value="problem">Problems only</option><option value="checkin">Check-ins only</option></select>
+  <select id="fStatus" style="max-width:190px"><option value="open">New and seen</option><option value="">Every status</option><option value="new">New</option><option value="seen">Seen</option><option value="fixed">Fixed</option><option value="closed">Closed</option></select>
+ </div>
+ <div id="fbList"></div>
+</section>
+
+<section data-v="checkins">
+ <h2>Check-in trends</h2>
+ <div id="ciFigs" class="grid g4"></div>
+ <div class="grid g2" style="margin-top:16px">
+  <div class="panel"><h3>Average usefulness by week (1 to 5)</h3><div class="bars" id="ciWeeks"></div></div>
+  <div class="panel"><h3>Words testers use most</h3><p class="muted" style="margin-top:0">Counted from what helped and what got in the way. Common words left out.</p><div class="bars" id="ciThemes"></div></div>
+ </div>
+ <div class="panel" style="margin-top:16px"><h3>Latest check-ins</h3><div id="ciList"></div></div>
+</section>
+
+<section data-v="times">
+ <h2>Response times</h2>
+ <div id="tFigs" class="grid g4"></div>
+ <div class="panel" style="margin-top:16px"><h3>Testers: sign-up to welcome</h3><div class="scrollx"><table class="stack" id="tSign"></table></div></div>
+ <div class="panel" style="margin-top:16px"><h3>Problem reports: first look and fix</h3><div class="scrollx"><table class="stack" id="tProb"></table></div></div>
+ <p class="muted">Times count from when the row arrived to when you changed its status here. A change made before Dec 21, 2026, or straight in Supabase, still counts, because the database stamps it.</p>
+</section>
+
+<section data-v="phases">
+ <div class="row between"><h2>Roadmap phases</h2>
+  <label style="margin:0;min-width:220px">Current phase <select id="curPhase"></select></label></div>
+ <p class="muted">Your checklists from the Jobs agent platform, kept in this browser. The pilot gate counts active testers from Supabase for you.</p>
+ <div class="grid g2" id="phaseList"></div>
+ <div class="panel" style="margin-top:16px">
+  <h3>Bring in your ticks from the Jobs agent platform</h3>
+  <p class="muted">Download a backup there (Data, Download backup), then load it here. Only the phases part is used.</p>
+  <label class="btn" style="display:inline-flex;align-items:center;margin:0">Load backup file<input type="file" id="impPhases" accept=".json,application/json" hidden></label>
+ </div>
+</section>
+
+<section data-v="how">
+ <h2>How tracking works</h2>
+ <p>This is the whole path a tester takes, and where each piece of data lives, so you can follow it or change it.</p>
+ <ol class="flow">
+  <li><b>Sign-up page</b> (<code>/hiretrak/</code>) sends name, email, target role, search type and the check-in agreement to the Supabase table <code>tester_signups</code>. The stage starts at <b>Signed up</b>. Visitors can add a row but can never read one.</li>
+  <li><b>Daily alert</b>: once a day at 6:47 PM a check looks for new sign-ups and feedback and tells you in your jobs-agent channel. It only reads.</li>
+  <li><b>You approve</b> a tester here (stage <b>Approved</b>), then send the welcome email from your support address and move them to <b>Welcomed</b>. The Copy welcome email button on each card fills in their first name.</li>
+  <li><b>Active</b> means they're using the app. <b>Gave feedback</b> means at least one check-in or report came in. <b>Dropped</b> means they left or stopped answering.</li>
+  <li><b>The app</b> (<code>/hiretrak/app/</code>) keeps each tester's jobs and resumes in their own browser. Only the <b>Report a problem</b> and <b>Weekly check-in</b> forms send anything, to the table <code>tester_feedback</code>, with status <b>New</b>.</li>
+  <li><b>You handle feedback</b> here: <b>Seen</b> when you've read it, <b>Fixed</b> when the fix is live, <b>Closed</b> when nothing more will happen. The first change stamps the time you first looked.</li>
+  <li><b>The database stamps times</b> on every stage change (<code>approved_at</code>, <code>welcomed_at</code>, <code>active_at</code>, <code>dropped_at</code>, <code>seen_at</code>, <code>fixed_at</code>, <code>closed_at</code>). Response times are worked out from these.</li>
+ </ol>
+ <h3 style="margin-top:20px">Who can see what</h3>
+ <ul>
+  <li>Reading and changing rows needs a signed-in account whose confirmed email is on the admin list in Supabase (<code>private.admin_emails</code>). Anyone else who signs in sees nothing.</li>
+  <li>Only the stage and your note can be changed. Names, emails and messages can't be edited or deleted from this page.</li>
+  <li>The page holds only the public key, which can't read data on its own.</li>
+ </ul>
+ <h3 style="margin-top:20px">Where to change things</h3>
+ <ul>
+  <li>Page code: <code>admin/index.html</code> in the VecBandz/hiretrak repository.</li>
+  <li>Access rules and time stamps: the Supabase migration <code>hiretrak_admin_dashboard_access</code>.</li>
+  <li>Add or remove an admin email: the <code>private.admin_emails</code> table in the Supabase Table Editor.</li>
+ </ul>
+</section>
+
+<section data-v="data">
+ <h2>Your data</h2>
+ <p>Testers and feedback live in Supabase. The phases checklist lives in this browser only.</p>
+ <div class="row" style="margin:12px 0">
+  <button class="pri" id="dlCsv">Download testers (CSV)</button>
+  <button id="dlFb">Download feedback (CSV)</button>
+  <button id="dlPh">Download phases backup</button>
+ </div>
+ <p class="muted">The CSV files hold testers' names and emails. Keep them private and delete them when you're done.</p>
+</section>
+
+</div></main>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="supabase.js"></script>
+<script>
+(()=>{
+const SUPABASE_URL='https://jbtmqxugoqzipdoxxknu.supabase.co';
+const SUPABASE_KEY='sb_publishable_-XtG0MLp83_CeeQWD_TLvA_3SGzoLcj';
+const DEMO=new URLSearchParams(location.search).has('demo');
+const PH_KEY='hiretrakAdmin.phases.v1';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const STAGES=[['signed_up','Signed up'],['approved','Approved'],['welcomed','Welcomed'],['active','Active'],['gave_feedback','Gave feedback'],['dropped','Dropped']];
+const STAGE=Object.fromEntries(STAGES);
+const FBS={new:'New',seen:'Seen',fixed:'Fixed',closed:'Closed'};
+let sb=null,D={signups:[],feedback:[]},loadedAt=null,timer=null,pendingErr=null;
+
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('show'),2600)}
+const fmtDT=s=>s?new Date(s).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'';
+const fmtD=s=>s?new Date(s).toLocaleDateString([], {month:'short',day:'numeric'}):'';
+function dur(ms){if(ms==null||isNaN(ms))return '–';const h=ms/36e5;if(h<1)return Math.max(1,Math.round(ms/6e4))+' min';if(h<48)return (Math.round(h*10)/10)+' h';return (Math.round(h/24*10)/10)+' days'}
+function median(a){a=a.filter(x=>x!=null&&!isNaN(x)).sort((x,y)=>x-y);if(!a.length)return null;const m=a.length>>1;return a.length%2?a[m]:(a[m-1]+a[m])/2}
+const ago=s=>s?Date.now()-new Date(s).getTime():null;
+const first=n=>String(n||'').trim().split(/\s+/)[0]||'there';
+
+// ---------- auth ----------
+function showAuth(msg,err){$('authBox').hidden=false;$('app').hidden=true;$('headBtns').hidden=true;$('hero').textContent='Admin';$('heroSub').textContent='Sign in to see your testers and feedback.';if(msg)$('signinMsg').textContent=msg;$('authErr').hidden=!err;$('authErr').textContent=err||''}
+function authError(e){const m=(e&&e.message)||String(e);if(/not authorized/i.test(m))return 'Supabase would not send to that address. The built-in email only goes to members of your Supabase team.';if(/rate limit/i.test(m))return 'Supabase has sent too many sign-in emails this hour. Try again later, or use the last email you got.';if(/expired|invalid/i.test(m))return 'That link or code has expired or was already used. Ask for a new one.';return m}
+
+$('emailForm').addEventListener('submit',async e=>{e.preventDefault();const email=$('email').value.trim().toLowerCase();if(!email)return;$('sendBtn').disabled=true;$('authErr').hidden=true;
+ const {error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+location.pathname,shouldCreateUser:true}});
+ $('sendBtn').disabled=false;
+ if(error){$('authErr').hidden=false;$('authErr').textContent=authError(error);return}
+ $('emailForm').hidden=true;$('codeForm').hidden=false;$('signinMsg').textContent='Sign-in email sent to '+email+'. It can take a minute, and may land in spam.';});
+$('codeForm').addEventListener('submit',async e=>{e.preventDefault();const token=$('code').value.trim();const email=$('email').value.trim().toLowerCase();if(!token)return;
+ const {error}=await sb.auth.verifyOtp({email,token,type:'email'});if(error){$('authErr').hidden=false;$('authErr').textContent=authError(error)}});
+$('restart').addEventListener('click',()=>{$('emailForm').hidden=false;$('codeForm').hidden=true;$('authErr').hidden=true});
+$('signout').addEventListener('click',async()=>{if(DEMO){location.href=location.pathname;return}clearInterval(timer);await sb.auth.signOut();D={signups:[],feedback:[]};showAuth('Signed out.')});
+$('refresh').addEventListener('click',()=>load(true));
+
+async function onSession(session){
+ if(!session){showAuth('',pendingErr);pendingErr=null;return}
+ const {data:isAdmin,error}=await sb.rpc('hiretrak_is_admin');
+ if(error||!isAdmin){pendingErr='This account does not have admin access, so you have been signed out.';showAuth('',pendingErr);await sb.auth.signOut();return}
+ $('whoami').textContent=session.user.email;
+ enterApp();
+}
+function enterApp(){$('authBox').hidden=true;$('app').hidden=false;$('headBtns').hidden=false;route();load();clearInterval(timer);timer=setInterval(()=>{if(!document.hidden)load()},60000)}
+
+// ---------- data ----------
+async function load(manual){
+ if(DEMO){render();if(manual)toast('Sample data reloaded');return}
+ const [s,f]=await Promise.all([
+  sb.from('tester_signups').select('*').order('created_at',{ascending:false}).limit(1000),
+  sb.from('tester_feedback').select('*').order('created_at',{ascending:false}).limit(2000)]);
+ if(s.error||f.error){const err=s.error||f.error;if(/JWT|expired|401/i.test(err.message||'')){showAuth('Your sign-in ran out. Sign in again.');return}toast('Could not load: '+(err.message||'unknown error'));return}
+ D={signups:s.data,feedback:f.data};loadedAt=new Date();render();if(manual)toast('Up to date');
+}
+async function setStatus(table,id,status){
+ if(DEMO){const r=D[table==='tester_signups'?'signups':'feedback'].find(x=>x.id===id);if(r){r.status=status;stampDemo(table,r)}render();toast('Changed (sample only)');return}
+ const {data,error}=await sb.from(table).update({status}).eq('id',id).select();
+ if(error||!data||!data.length){toast('Not saved: '+((error&&error.message)||'no access'));return}
+ const list=D[table==='tester_signups'?'signups':'feedback'];const i=list.findIndex(x=>x.id===id);if(i>-1)list[i]=data[0];render();toast('Saved');
+}
+async function setNote(table,id,note){
+ if(DEMO){const r=D[table==='tester_signups'?'signups':'feedback'].find(x=>x.id===id);if(r)r.admin_note=note;render();toast('Note kept (sample only)');return}
+ const {data,error}=await sb.from(table).update({admin_note:note||null}).eq('id',id).select();
+ if(error||!data||!data.length){toast('Not saved: '+((error&&error.message)||'no access'));return}
+ const list=D[table==='tester_signups'?'signups':'feedback'];const i=list.findIndex(x=>x.id===id);if(i>-1)list[i]=data[0];render();toast('Note saved');
+}
+
+// ---------- render ----------
+const activeTesters=()=>D.signups.filter(s=>s.status==='active'||s.status==='gave_feedback');
+function render(){renderHead();renderOverview();renderBoard();renderFeedback();renderCheckins();renderTimes();renderPhases()}
+function renderHead(){const n=D.signups.length,a=activeTesters().length;$('hero').textContent=n+' tester'+(n===1?'':'s');$('heroSub').textContent=a+' active · '+D.feedback.filter(f=>f.status==='new').length+' new feedback'+(loadedAt?' · updated '+loadedAt.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}):'')}
+function figs(el,list){el.innerHTML=list.map((f,i)=>`<div class="fig${f[2]?' hot':''}"><div class="n">${esc(f[1])}</div><div class="l">${esc(f[0])}</div></div>`).join('')}
+function weekKey(d){d=new Date(d);const t=new Date(d.getFullYear(),d.getMonth(),d.getDate());t.setDate(t.getDate()-((t.getDay()+6)%7));return t}
+function checkins(){return D.feedback.filter(f=>f.kind==='checkin')}
+function renderOverview(){
+ const by=k=>D.signups.filter(s=>s.status===k).length;
+ const probNew=D.feedback.filter(f=>f.kind==='problem'&&f.status==='new').length;
+ const ci=checkins().filter(c=>c.usefulness&&ago(c.created_at)<28*864e5);
+ const avg=ci.length?(ci.reduce((s,c)=>s+c.usefulness,0)/ci.length).toFixed(1):'–';
+ const welc=median(D.signups.filter(s=>s.welcomed_at).map(s=>new Date(s.welcomed_at)-new Date(s.created_at)));
+ figs($('ovFigs'),[['Waiting for you (signed up)',by('signed_up'),by('signed_up')>0],['Approved, not welcomed',by('approved')],['Active testers',activeTesters().length],['New problem reports',probNew,probNew>0],['Usefulness, last 4 weeks',avg],['Typical time to welcome',dur(welc)]]);
+ const due=[];
+ D.signups.filter(s=>s.status==='signed_up').forEach(s=>due.push([s.created_at,`Approve or decline <b>${esc(s.name)}</b>`,`signed up ${dur(ago(s.created_at))} ago`,'pipeline']));
+ D.signups.filter(s=>s.status==='approved').forEach(s=>due.push([s.approved_at||s.created_at,`Send the welcome email to <b>${esc(s.name)}</b>`,`approved ${dur(ago(s.approved_at||s.created_at))} ago`,'pipeline']));
+ D.feedback.filter(f=>f.kind==='problem'&&f.status==='new').forEach(f=>due.push([f.created_at,`Read a problem report${f.app_screen?' from '+esc(f.app_screen):''}`,`sent ${dur(ago(f.created_at))} ago`,'feedback']));
+ D.feedback.filter(f=>f.kind==='problem'&&f.status==='seen').forEach(f=>due.push([f.seen_at||f.created_at,`Fix or close a seen problem${f.app_screen?' ('+esc(f.app_screen)+')':''}`,`seen ${dur(ago(f.seen_at))} ago`,'feedback']));
+ due.sort((a,b)=>new Date(a[0])-new Date(b[0]));
+ $('ovDue').innerHTML=due.length?due.slice(0,12).map(d=>`<div class="item" style="padding:8px 12px;margin-bottom:8px"><a href="#${d[3]}">${d[1]}</a><div class="muted">${esc(d[2])}</div></div>`).join('')+(due.length>12?`<p class="muted">and ${due.length-12} more</p>`:''):'<p class="muted">Nothing is waiting on you.</p>';
+ const P=loadPhases(),g=P.phases.find(p=>p.n===2);const a=activeTesters().length;
+ $('ovGate').innerHTML=`<div class="gate${a>=3?' met':''}"><b>After phase 2:</b> ${esc(g?g.gate:'At least 3 people still using it in week 4')}<br><span class="${a>=3?'ok':'muted'}">${a} active tester${a===1?'':'s'} now${a>=3?', enough for the gate':', '+(3-a)+' more needed'}</span></div><p class="muted">Active counts the Active and Gave feedback stages.</p>`;
+ $('loaded').textContent=DEMO?'Sample data.':loadedAt?'Loaded '+loadedAt.toLocaleTimeString()+'. Refreshes every minute while this tab is open.':'';
+}
+function stageSelect(s){return `<select data-stage="${esc(s.id)}" aria-label="Stage for ${esc(s.name)}">${STAGES.map(([k,l])=>`<option value="${k}"${k===s.status?' selected':''}>${l}</option>`).join('')}</select>`}
+function renderBoard(){
+ const q=$('pSearch').value.toLowerCase();
+ const list=D.signups.filter(s=>!q||[s.name,s.email,s.target_role].join(' ').toLowerCase().includes(q));
+ $('board').innerHTML=STAGES.map(([k,l])=>{const c=list.filter(s=>s.status===k);return `<div class="col"><h3><span>${l}</span><span class="pill">${c.length}</span></h3>${c.length?c.map(s=>{
+  const fb=D.feedback.filter(f=>f.email&&s.email&&f.email.toLowerCase()===s.email.toLowerCase()).length;
+  const wait=k==='signed_up'?ago(s.created_at):k==='approved'?ago(s.approved_at||s.created_at):null;
+  return `<div class="card"><b>${esc(s.name)}</b><div class="meta">${esc(s.email)}</div>
+  <div>${esc(s.target_role||'No role given')} · ${esc(s.search_type||'–')}</div>
+  <div class="meta">Signed up ${fmtD(s.created_at)}${s.welcomed_at?' · welcomed '+fmtD(s.welcomed_at):''}${fb?' · '+fb+' feedback':''}${wait!=null&&wait>48*36e5?' · <span class="warn">waiting '+dur(wait)+'</span>':''}</div>
+  ${stageSelect(s)}
+  ${k==='approved'||k==='signed_up'?`<button class="sm" style="margin-top:6px" data-welcome="${esc(s.id)}">Copy welcome email</button>`:''}
+  <details><summary>Note${s.admin_note?' (1)':''}</summary><textarea data-note="tester_signups:${esc(s.id)}" maxlength="2000">${esc(s.admin_note)}</textarea><button class="sm" data-savenote="tester_signups:${esc(s.id)}">Save note</button></details></div>`}).join(''):'<p class="muted" style="margin:4px">None</p>'}</div>`}).join('');
+}
+function renderFeedback(){
+ const k=$('fKind').value,st=$('fStatus').value;
+ const list=D.feedback.filter(f=>(!k||f.kind===k)&&(st==='open'?(f.status==='new'||f.status==='seen'):!st||f.status===st));
+ $('fbList').innerHTML=list.length?list.map(f=>{
+  const tester=f.email&&D.signups.find(s=>s.email&&s.email.toLowerCase()===f.email.toLowerCase());
+  const cls=f.status==='new'?'bad':f.status==='seen'?'mid':'good';
+  return `<div class="item"><div class="row between"><div><span class="pill">${f.kind==='problem'?'Problem':'Check-in'}</span> <span class="pill ${cls}">${FBS[f.status]||esc(f.status)}</span> <span class="muted">${fmtDT(f.created_at)} · ${esc(tester?tester.name:(f.email||'no email given'))}</span></div>
+  <div class="row">${['seen','fixed','closed'].map(s=>`<button class="sm${f.status===s?' on':''}" data-fb="${esc(f.id)}:${s}"${f.status===s?' disabled':''}>${FBS[s]}</button>`).join('')}</div></div>
+  ${f.kind==='checkin'?`<div style="margin-top:6px"><b>Usefulness:</b> ${f.usefulness?esc(f.usefulness)+' of 5':'–'}</div>${f.helped?`<div class="msg"><b>Helped:</b> ${esc(f.helped)}</div>`:''}${f.message?`<div class="msg"><b>Got in the way:</b> ${esc(f.message)}</div>`:''}`:`<div class="msg">${esc(f.message||'(no message)')}</div>`}
+  <div class="muted">${f.app_screen?'Screen: '+esc(f.app_screen):''}${f.device?' · Device: '+esc(f.device):''}${f.seen_at?' · first looked '+dur(new Date(f.seen_at)-new Date(f.created_at))+' after':''}${f.fixed_at?' · fixed after '+dur(new Date(f.fixed_at)-new Date(f.created_at)):''}</div>
+  <details><summary>Note${f.admin_note?' (1)':''}</summary><textarea data-note="tester_feedback:${esc(f.id)}" maxlength="2000">${esc(f.admin_note)}</textarea><button class="sm" data-savenote="tester_feedback:${esc(f.id)}">Save note</button></details></div>`}).join(''):'<p class="muted">Nothing here.</p>';
+}
+function bars(el,rows,fmt,max){max=max||Math.max(1,...rows.map(r=>r[1]));el.innerHTML=rows.length?rows.map(r=>`<div class="r"><span>${esc(r[0])}</span><div class="t"><i style="width:${Math.min(100,r[1]/max*100)}%"></i></div><span class="v">${esc(fmt(r[1],r))}</span></div>`).join(''):'<p class="muted">No check-ins yet.</p>'}
+const STOP=new Set('the a an and or but to of in on for with at by from it its is was are were be been am i me my we you your they them this that these those not no so as if just really very can could would will get got have has had do did does dont didnt im ive its it’s app hiretrak use using used more some much also than then there here what when where which who how all any one about into out up like make made still yet only too too'.split(/\s+/));
+function renderCheckins(){
+ const ci=checkins();const rated=ci.filter(c=>c.usefulness);
+ const weeks={};rated.forEach(c=>{const w=weekKey(c.created_at).getTime();(weeks[w]=weeks[w]||[]).push(c.usefulness)});
+ const rows=Object.keys(weeks).map(Number).sort((a,b)=>a-b).slice(-10).map(w=>['Week of '+fmtD(w),weeks[w].reduce((s,x)=>s+x,0)/weeks[w].length,weeks[w].length]);
+ const avg=rated.length?(rated.reduce((s,c)=>s+c.usefulness,0)/rated.length).toFixed(1):'–';
+ const last=rows.length?rows[rows.length-1][1].toFixed(1):'–',prev=rows.length>1?rows[rows.length-2][1]:null;
+ const people=new Set(ci.map(c=>(c.email||'').toLowerCase()).filter(Boolean)).size;
+ figs($('ciFigs'),[['Check-ins',ci.length],['Testers who checked in',people],['Average usefulness',avg],['This week vs last',last+(prev!=null?(rows[rows.length-1][1]>=prev?' ▲':' ▼'):'')]]);
+ bars($('ciWeeks'),rows,(v,r)=>v.toFixed(1)+' ('+r[2]+')',5);
+ const cnt={};ci.forEach(c=>(String(c.helped||'')+' '+String(c.message||'')).toLowerCase().replace(/[^a-z0-9'\s-]/g,' ').split(/\s+/).forEach(w=>{w=w.replace(/^'+|'+$/g,'');if(w.length>2&&!STOP.has(w))cnt[w]=(cnt[w]||0)+1}));
+ bars($('ciThemes'),Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,10),v=>v+'×');
+ $('ciList').innerHTML=ci.length?ci.slice(0,8).map(c=>`<div class="item" style="padding:8px 12px"><span class="muted">${fmtD(c.created_at)} · ${esc(c.email||'no email')} · ${c.usefulness?esc(c.usefulness)+'/5':'–'}</span>${c.helped?`<div class="msg"><b>Helped:</b> ${esc(c.helped)}</div>`:''}${c.message?`<div class="msg"><b>Got in the way:</b> ${esc(c.message)}</div>`:''}</div>`).join(''):'<p class="muted">No check-ins yet.</p>';
+}
+function renderTimes(){
+ const welc=D.signups.map(s=>s.welcomed_at?new Date(s.welcomed_at)-new Date(s.created_at):null);
+ const probs=D.feedback.filter(f=>f.kind==='problem');
+ const look=probs.map(f=>f.seen_at?new Date(f.seen_at)-new Date(f.created_at):null);
+ const fix=probs.map(f=>f.fixed_at?new Date(f.fixed_at)-new Date(f.created_at):null);
+ const waitingW=D.signups.filter(s=>!s.welcomed_at&&(s.status==='signed_up'||s.status==='approved'));
+ const waitingP=probs.filter(f=>f.status==='new');
+ figs($('tFigs'),[['Typical sign-up to welcome',dur(median(welc))],['Typical first look at a problem',dur(median(look))],['Typical problem to fix',dur(median(fix))],['Oldest waiting item',dur(Math.max(0,...waitingW.map(s=>ago(s.created_at)),...waitingP.map(f=>ago(f.created_at)))||null),waitingW.length+waitingP.length>0]]);
+ $('tSign').innerHTML='<thead><tr><th>Tester</th><th>Signed up</th><th>Approved</th><th>Welcomed</th><th>Time to welcome</th><th>Stage</th></tr></thead><tbody>'+(D.signups.length?D.signups.map(s=>{const w=s.welcomed_at?new Date(s.welcomed_at)-new Date(s.created_at):null;const open=!s.welcomed_at&&(s.status==='signed_up'||s.status==='approved');return `<tr><td data-l="Tester"><b>${esc(s.name)}</b></td><td data-l="Signed up">${fmtDT(s.created_at)}</td><td data-l="Approved">${fmtDT(s.approved_at)||'–'}</td><td data-l="Welcomed">${fmtDT(s.welcomed_at)||'–'}</td><td data-l="Time to welcome" class="${open&&ago(s.created_at)>48*36e5?'warn':''}">${w!=null?dur(w):open?'waiting '+dur(ago(s.created_at)):'–'}</td><td data-l="Stage">${STAGE[s.status]||esc(s.status)}</td></tr>`}).join(''):'<tr><td colspan="6" class="muted">No sign-ups yet.</td></tr>')+'</tbody>';
+ $('tProb').innerHTML='<thead><tr><th>Sent</th><th>Screen</th><th>First look</th><th>Fixed</th><th>Status</th></tr></thead><tbody>'+(probs.length?probs.map(f=>`<tr><td data-l="Sent">${fmtDT(f.created_at)}</td><td data-l="Screen">${esc(f.app_screen||'–')}</td><td data-l="First look" class="${!f.seen_at&&ago(f.created_at)>48*36e5?'warn':''}">${f.seen_at?dur(new Date(f.seen_at)-new Date(f.created_at)):'waiting '+dur(ago(f.created_at))}</td><td data-l="Fixed">${f.fixed_at?dur(new Date(f.fixed_at)-new Date(f.created_at)):'–'}</td><td data-l="Status">${FBS[f.status]||esc(f.status)}</td></tr>`).join(''):'<tr><td colspan="5" class="muted">No problem reports yet.</td></tr>')+'</tbody>';
+}
+
+// ---------- phases (browser only, same content as the Jobs agent platform) ----------
+function seedPhases(){const it=a=>a.map((x,i)=>({id:'s'+i+'-'+x.length,text:x,done:false}));return {v:1,phase:2,phases:[
+ {n:1,name:'Make it work for anyone',weeks:'Weeks 1 to 2',gate:'You have tracked your own search for 2 weeks with no data lost',gateMet:false,items:it(['Pick a name for the public version and decide: new repo or a branch of jobs-agent','Make a public copy with your resume, name and Gmail sign-in removed','Switch storage to the browser, with backup and restore','Add the new tracker fields (date applied, follow-up, contact, link, resume version)','Build the stats page (response, interview and offer rates, replies by board)','Add follow-up dates (7 days after Applied, thank-you same day, check-in after 5 business days)','Add the scam-posting check (warns, never blocks)','Fix the two mismatches: boards "detected" without Gmail, and "3 boards active"','Write the one-page privacy note for the free tracker','Use it on your own search for two weeks'])},
+ {n:2,name:'Pilot with 3 to 5 job seekers',weeks:'Weeks 3 to 6',gate:'At least 3 people still using it in week 4',gateMet:false,live:true,items:it(['Invite 3 to 5 people with an active search (career changer, returning to work, remote-only)','Offer the tracker free for life for a weekly check-in and use of their numbers without names','Hold a weekly 15-minute check-in with each person','Log bugs and requests in the feedback log','Measure applications per week, response rate and days to first reply','Collect 2 or 3 quotes and before-and-after stats, with permission'])},
+ {n:3,name:'Launch and first paid clients',weeks:'Weeks 7 to 10',gate:'One coach or program says they would pay',gateMet:false,items:it(['Write the privacy notice and service agreement (short lawyer review) before the first client','Set the done-for-you service price after the pilot, billed through Stripe','Take on paying clients, capped at 3','Add a free tracker card on vecbandz.github.io/store','Link the $5 resume tailor from inside the tracker','Make the 60 to 70 second demo video with made-up data','Start the LinkedIn series on job search stats'])},
+ {n:4,name:'Coach and program license',weeks:'Week 11 onward',gate:'',gateMet:false,items:it(['Run a free pilot with one coach or OhioMeansJobs center','Build the shared coach view with logins and a hosted database','Write a security plan that follows NIST CSF or CIS Controls','Set and publish the monthly license price'])}]}}
+let PH=null;
+function loadPhases(){if(PH)return PH;try{const s=localStorage.getItem(PH_KEY);PH=s?JSON.parse(s):seedPhases()}catch(e){PH=seedPhases()}if(!PH||!Array.isArray(PH.phases))PH=seedPhases();return PH}
+function savePhases(){try{localStorage.setItem(PH_KEY,JSON.stringify(PH))}catch(e){toast('This browser would not save the checklist')}}
+const pdone=p=>p.items.length?Math.round(p.items.filter(i=>i.done).length/p.items.length*100):0;
+function renderPhases(){
+ const P=loadPhases(),a=activeTesters().length;
+ $('curPhase').innerHTML=P.phases.map(p=>`<option value="${p.n}"${p.n==P.phase?' selected':''}>Phase ${p.n}: ${esc(p.name)}</option>`).join('');
+ $('phaseList').innerHTML=P.phases.map(p=>`<div class="panel"><div class="row between"><h3 style="margin:0">Phase ${p.n}: ${esc(p.name)}</h3><span class="pill">${esc(p.weeks)}</span></div>
+ <p class="muted" style="margin:4px 0 8px">${pdone(p)}% done · ${p.items.filter(i=>i.done).length} of ${p.items.length}${p.n==P.phase?' · current phase':''}</p>
+ ${p.items.map(i=>`<label class="check${i.done?' done':''}" style="font-weight:400;margin:0"><input type="checkbox" data-it="${p.n}:${esc(i.id)}"${i.done?' checked':''}><span>${esc(i.text)}</span></label>`).join('')}
+ ${p.gate?`<label class="check gate${p.gateMet?' met':''}" style="font-weight:400"><input type="checkbox" data-gate="${p.n}"${p.gateMet?' checked':''}><span><b>Gate:</b> ${esc(p.gate)}${p.n===2?`<br><span class="${a>=3?'ok':'muted'}">Live from Supabase: ${a} active tester${a===1?'':'s'}</span>`:''}</span></label>`:''}</div>`).join('');
+}
+
+// ---------- events ----------
+document.addEventListener('change',e=>{const t=e.target;
+ if(t.dataset.stage){setStatus('tester_signups',t.dataset.stage,t.value)}
+ else if(t.dataset.it){const[n,id]=t.dataset.it.split(':');const P=loadPhases();const i=P.phases.find(p=>p.n==n).items.find(x=>x.id===id);if(i){i.done=t.checked;savePhases();renderPhases()}}
+ else if(t.dataset.gate){const P=loadPhases();P.phases.find(p=>p.n==t.dataset.gate).gateMet=t.checked;savePhases();renderPhases()}});
+document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.fb){const[id,s]=b.dataset.fb.split(':');setStatus('tester_feedback',id,s)}
+ else if(b.dataset.savenote){const[t,id]=b.dataset.savenote.split(':');const ta=document.querySelector(`textarea[data-note="${CSS.escape(b.dataset.savenote)}"]`);setNote(t,id,ta?ta.value.trim():'')}
+ else if(b.dataset.welcome){const s=D.signups.find(x=>x.id===b.dataset.welcome);if(!s)return;const txt=welcomeEmail(s);try{await navigator.clipboard.writeText(txt);toast('Welcome email copied for '+first(s.name)+'. Send it from your support address, then move them to Welcomed.')}catch(err){prompt('Copy the welcome email:',txt)}}});
+$('curPhase').addEventListener('change',e=>{const P=loadPhases();P.phase=+e.target.value;savePhases();renderPhases()});
+$('pSearch').addEventListener('input',renderBoard);
+['fKind','fStatus'].forEach(id=>$(id).addEventListener('change',renderFeedback));
+$('impPhases').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;f.text().then(txt=>{try{const d=JSON.parse(txt);if(!d||!Array.isArray(d.phases))throw 0;const P=loadPhases();P.phases=d.phases.map(p=>({n:p.n,name:p.name,weeks:p.weeks,gate:p.gate||'',gateMet:!!p.gateMet,items:(p.items||[]).map(i=>({id:String(i.id),text:String(i.text),done:!!i.done}))}));if(d.settings&&d.settings.phase)P.phase=d.settings.phase;savePhases();renderPhases();renderOverview();toast('Phases loaded from your backup')}catch(err){toast('That is not a Jobs agent platform backup')}});e.target.value=''});
+
+function csv(rows,cols){const q=v=>{v=v==null?'':String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};return [cols.join(',')].concat(rows.map(r=>cols.map(c=>q(r[c])).join(','))).join('\n')}
+function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove()}
+const day=()=>new Date().toISOString().slice(0,10);
+$('dlCsv').addEventListener('click',()=>download('hiretrak-testers-'+day()+'.csv',csv(D.signups,['created_at','name','email','target_role','search_type','agreed_to_checkins','status','approved_at','welcomed_at','active_at','dropped_at','admin_note']),'text/csv'));
+$('dlFb').addEventListener('click',()=>download('hiretrak-feedback-'+day()+'.csv',csv(D.feedback,['created_at','kind','email','usefulness','helped','message','app_screen','device','status','seen_at','fixed_at','closed_at','admin_note']),'text/csv'));
+$('dlPh').addEventListener('click',()=>download('hiretrak-admin-phases-'+day()+'.json',JSON.stringify(loadPhases(),null,1),'application/json'));
+
+function welcomeEmail(s){return `Subject: Welcome to the HireTrak test
+
+Hi ${first(s.name)},
+
+Thanks for signing up to test HireTrak. You're in, and you can start today.
+
+Open HireTrak here: https://vecbandz.github.io/hiretrak/app/
+There's nothing to install and no account to make. Add it to your bookmarks or your phone's home screen so it's easy to find.
+
+To get started, type the kind of job you want on the welcome screen and press Start tracking. Then add each job as you apply, with the link, the date and the resume you used. HireTrak reminds you when to follow up and shows which job boards get you replies.
+
+Your resume and applications stay in your own browser. I never see them, and nothing is sent anywhere. Because of that, please save a backup once a week from Settings & backup. If you clear your browser or switch devices, you can restore from that file.
+
+Once a week I'll ask for a short check-in: three quick questions. You'll find it at the bottom of the app under Weekly check-in, and the app will remind you after your first week. If anything breaks or confuses you, use Report a problem at the bottom of the app, or just reply to this email.
+
+If you want to leave the test at any point, reply to this email and I'll delete your name and email from my list.
+
+Thanks again for helping me make HireTrak better.
+
+Vec`}
+
+// ---------- routing ----------
+const VIEWS=['overview','pipeline','feedback','checkins','times','phases','how','data'];
+function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'overview';document.querySelectorAll('section[data-v]').forEach(s=>s.classList.toggle('show',s.dataset.v===v));document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v))}
+window.addEventListener('hashchange',()=>{if(!/access_token|error/.test(location.hash))route()});
+
+// ---------- sample data for ?demo ----------
+function stampDemo(t,r){const n=new Date().toISOString();if(t==='tester_signups'){if(r.status==='approved'&&!r.approved_at)r.approved_at=n;if(r.status==='welcomed'&&!r.welcomed_at)r.welcomed_at=n;if((r.status==='active'||r.status==='gave_feedback')&&!r.active_at)r.active_at=n;if(r.status==='dropped'&&!r.dropped_at)r.dropped_at=n}else{if(r.status!=='new'&&!r.seen_at)r.seen_at=n;if(r.status==='fixed'&&!r.fixed_at)r.fixed_at=n;if(r.status==='closed'&&!r.closed_at)r.closed_at=n}}
+function demoData(){const h=x=>new Date(Date.now()-x*36e5).toISOString();let i=0;const id=()=>'demo-'+(++i);
+ const S=[['Sample Alex','alex@example.com','Data entry','remote','signed_up',60],['Sample Bri','bri@example.com','Office assistant','local','signed_up',5],['Sample Cam','cam@example.com','Customer service','either','approved',30],['Sample Dee','dee@example.com','Admin coordinator','remote','welcomed',200],['Sample Eli','eli@example.com','Bookkeeper','local','active',400],['Sample Fay','fay@example.com','Content moderator','remote','gave_feedback',500],['Sample Gus','gus@example.com','Warehouse lead','local','dropped',600]];
+ const signups=S.map(([n,e,r,t,st,ageH])=>{const o={id:id(),created_at:h(ageH),name:n,email:e,target_role:r,search_type:t,agreed_to_checkins:true,status:st,admin_note:null};if(['approved','welcomed','active','gave_feedback','dropped'].includes(st))o.approved_at=h(ageH-4);if(['welcomed','active','gave_feedback','dropped'].includes(st))o.welcomed_at=h(ageH-9);if(['active','gave_feedback'].includes(st))o.active_at=h(ageH-30);if(st==='dropped')o.dropped_at=h(100);return o});
+ const feedback=[
+  {id:id(),created_at:h(3),kind:'problem',email:'eli@example.com',message:'The follow-up date did not show after I changed a job to Applied on my phone.',app_screen:'Applications',device:'Android, Chrome',status:'new'},
+  {id:id(),created_at:h(70),kind:'problem',email:'fay@example.com',message:'Backup file downloaded with a strange name.',app_screen:'Settings & backup',device:'Windows, Edge',status:'seen',seen_at:h(50)},
+  {id:id(),created_at:h(160),kind:'problem',email:null,message:'Stats page was blank until I added a second job.',app_screen:'Stats',device:'iPhone, Safari',status:'fixed',seen_at:h(150),fixed_at:h(120)},
+  {id:id(),created_at:h(20),kind:'checkin',email:'fay@example.com',usefulness:4,helped:'Seeing which board replies. The reminders helped me follow up.',message:'Adding jobs on my phone takes too many taps.',status:'new'},
+  {id:id(),created_at:h(190),kind:'checkin',email:'fay@example.com',usefulness:3,helped:'The reminders.',message:'Phone layout felt cramped.',status:'seen',seen_at:h(180)},
+  {id:id(),created_at:h(30),kind:'checkin',email:'eli@example.com',usefulness:5,helped:'Board stats and the scam warning on a fake posting.',message:'',status:'closed',seen_at:h(25),closed_at:h(25)},
+  {id:id(),created_at:h(200),kind:'checkin',email:'eli@example.com',usefulness:4,helped:'Keeping every application in one place.',message:'Wish it had a weekly email summary.',status:'closed',seen_at:h(190),closed_at:h(190)}];
+ return {signups,feedback}}
+
+// ---------- start ----------
+if(DEMO){$('demoBar').hidden=false;D=demoData();loadedAt=new Date();$('whoami').textContent='sample';enterApp();return}
+if(!window.supabase||!window.supabase.createClient){showAuth('','The sign-in library did not load. Refresh the page.');return}
+sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'implicit'}});
+const errHash=new URLSearchParams(location.hash.slice(1));
+if(errHash.get('error')){showAuth('',authError({message:errHash.get('error_description')||errHash.get('error')}));history.replaceState(null,'',location.pathname)}
+let last=null;
+sb.auth.onAuthStateChange((ev,session)=>{const uid=session&&session.user&&session.user.id;if(ev==='TOKEN_REFRESHED'||uid===last)return;last=uid;if(/access_token/.test(location.hash))history.replaceState(null,'',location.pathname+'#overview');setTimeout(()=>onSession(session),0)});
+})();
+</script>
+</body>
+</html>
