@@ -280,8 +280,9 @@ pre.draft{white-space:pre-wrap;font-family:inherit;font-size:13px;background:var
     <div class="ss" id="last-backup" style="margin-top:10px"></div>
   </div>
   <div class="card">
-    <div class="ct">Clear data</div>
+    <div class="ct">Sample data and clearing</div>
     <div class="acts">
+      <button class="btn" onclick="loadSample()">Add made-up sample data</button>
       <button class="btn" onclick="removeSample()">Remove sample data</button>
       <button class="btn d" onclick="askConfirm('Delete everything?','This removes all applications, resumes, boards and settings from this browser. Save a backup first if you may want them back.','Delete everything',wipeAll)">Delete everything</button>
     </div>
