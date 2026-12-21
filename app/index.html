@@ -754,7 +754,7 @@ async function loadSample(){
     const a={id:uid(),sample:true,company,title,board,applied:status==='Saved'?'':applied,status,history:h.map(([s,dt])=>({status:s,date:dt})),link:'',pay:'',contact:'',notes:'Made-up sample row.',posting:'',resumeId:m.id,created:now(),updated:now()};
     if(status==='Applied')a.followUp=addDays(applied,7);
     if(status==='Interview')a.followUp=addBizDays(h[h.length-1][1],5);
-    if(company==='Quick Cash Tasks'){a.contact='Hiring desk, quickcash.hr@gmail.com';a.posting='Earn $55/hr doing data entry from home! Interview on Telegram. Buy your starter kit ($89) to begin training.';}
+    if(company==='Quick Cash Tasks'){a.contact='Hiring desk, message on Telegram only';a.posting='Earn $55/hr doing data entry from home! Interview on Telegram. Buy your starter kit ($89) to begin training.';}
     a.flags=scamCheck(a);S.apps.push(a);
   });
   await persist('apps','resumes','settings');render();toast('Sample data added. Remove it any time in Settings & backup.');
