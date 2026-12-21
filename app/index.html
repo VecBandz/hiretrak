@@ -100,6 +100,20 @@ textarea{resize:vertical;min-height:90px;line-height:1.55}
 .toast{background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--green);border-radius:8px;padding:10px 14px;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.4);max-width:320px}
 .toast.e{border-left-color:var(--red)}
 footer{max-width:1200px;margin:0 auto;padding:0 20px 30px;font-size:12px;color:var(--text3);line-height:1.7}
+footer .links{margin-top:6px;display:flex;flex-wrap:wrap;gap:6px 14px}
+.rate{display:flex;gap:6px;flex-wrap:wrap}
+.rate label{display:flex;align-items:center;justify-content:center;min-width:44px;min-height:40px;border:1px solid var(--border);border-radius:7px;background:var(--surface2);cursor:pointer;font-weight:600;font-size:14px;text-transform:none;letter-spacing:0;color:var(--text)}
+.rate input{position:absolute;opacity:0;width:1px;height:1px}
+.rate input:checked+span{color:var(--accent)}
+.rate label:has(input:checked){border-color:var(--accent);background:rgba(88,166,255,.12)}
+.rate input:focus-visible+span{outline:2px solid var(--accent);outline-offset:3px}
+.sends{font-size:12.5px;color:var(--text2);background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px 13px;line-height:1.6}
+.sends ul{margin:4px 0 0 18px}
+.chk{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;color:var(--text2)}
+.chk input{width:auto;margin-top:3px}
+.fbmsg{font-size:13px}
+.fbmsg.e{color:var(--red)}
+#checkin-nudge{display:none;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .tabs{display:flex;gap:4px;border-bottom:1px solid var(--border)}
 .tabs button{background:none;border:none;border-bottom:2px solid transparent;color:var(--text2);font:inherit;font-size:13px;padding:8px 12px;cursor:pointer;margin-bottom:-1px}
 .tabs button.on{color:var(--accent);border-bottom-color:var(--accent)}
@@ -148,7 +162,8 @@ pre.draft{white-space:pre-wrap;font-family:inherit;font-size:13px;background:var
     <div><div class="pt">Your job search</div><div class="ps" id="dash-sub">Track applications, follow up on time and see what is working.</div></div>
     <div class="acts"><button class="btn p" onclick="openApp()">+ Add application</button></div>
   </div>
-  <div class="note" id="privacy-note">🔒 Your data never leaves this browser unless you export it. HireTrak has no account, no server and no tracking. Use <a href="#" onclick="go('data');return false;">Settings &amp; backup</a> to save a backup file.</div>
+  <div class="note" id="privacy-note">🔒 Your tracker data never leaves this browser unless you export it. HireTrak has no account and no tracking. The only things ever sent are problem reports and check-ins you choose to send. Use <a href="#" onclick="go('data');return false;">Settings &amp; backup</a> to save a backup file.</div>
+  <div class="note" id="checkin-nudge"><span>📝 You've used HireTrak for a week or more. Got 2 minutes for the weekly check-in? It helps make HireTrak better.</span><span class="acts"><button class="btn sm p" onclick="openCheckin()">Do the check-in</button><button class="btn sm" onclick="dismissNudge()">Not now</button></span></div>
   <div class="card" id="welcome" style="display:none">
     <div class="ct">Welcome to HireTrak</div>
     <div class="ps" style="margin-bottom:12px">Tell HireTrak what you are looking for. You can change this any time.</div>
@@ -289,15 +304,53 @@ pre.draft{white-space:pre-wrap;font-family:inherit;font-size:13px;background:var
     </div>
   </div>
   <div class="card">
+    <div class="ct">Help and feedback</div>
+    <div class="ps" style="margin-bottom:12px">Something not working, or have an idea? Tell me here, or email <a href="mailto:vecbandz2026@gmail.com">vecbandz2026@gmail.com</a>.</div>
+    <div class="acts"><button class="btn" onclick="openProblem()">Report a problem</button><button class="btn" onclick="openCheckin()">Weekly check-in</button></div>
+  </div>
+  <div class="card">
     <div class="ct">Privacy</div>
-    <div class="ps" style="line-height:1.7">HireTrak is one web page. Your applications, resumes and settings are saved in this browser's own storage (IndexedDB) and are never sent to anyone. There is no account, no analytics and no cookies. A backup file holds everything in plain text, so keep it somewhere private. The "Copy a prompt" button only copies text to your clipboard; if you paste it into an AI service, that service sees it.</div>
+    <div class="ps" style="line-height:1.7">HireTrak is one web page. Your applications, resumes and settings are saved in this browser's own storage (IndexedDB) and are never sent to anyone. There is no account, no analytics and no cookies. The problem report and weekly check-in forms send only what you type into them (plus, for a problem report, the screen you were on and your browser type if you leave that box ticked), and only when you press Send. A backup file holds everything in plain text, so keep it somewhere private. The "Copy a prompt" button only copies text to your clipboard; if you paste it into an AI service, that service sees it.</div>
   </div>
 </section>
 </main>
 
 <footer>
   HireTrak is a free job search tracker. It never applies, posts or sends messages for you. <a href="../">Join the HireTrak tester group</a>.
+  <div class="links"><a href="#" onclick="openProblem();return false;">Report a problem</a><a href="#" onclick="openCheckin();return false;">Weekly check-in</a><span>Support: <a href="mailto:vecbandz2026@gmail.com">vecbandz2026@gmail.com</a></span></div>
 </footer>
+
+<!-- REPORT A PROBLEM MODAL -->
+<div class="overlay" id="m-problem">
+  <div class="modal">
+    <div class="mh"><span>Report a problem</span><button class="btn sm" onclick="closeM('m-problem')" aria-label="Close">✕</button></div>
+    <div class="mb">
+      <div class="field"><label for="pr-msg">What happened?</label><textarea id="pr-msg" maxlength="4000" placeholder="What were you doing, what did you expect, and what happened instead?"></textarea></div>
+      <div class="field"><label for="pr-email">Your email, if you'd like a reply (optional)</label><input id="pr-email" type="email" maxlength="254" autocomplete="email"></div>
+      <label class="chk"><input type="checkbox" id="pr-dev" checked> <span>Include the screen I was on and my browser type: <span id="pr-auto" class="muted"></span></span></label>
+      <div class="sends"><b>What gets sent:</b> only what you typed above, your email if you added one, and the screen and browser type if that box is ticked. None of your applications, resumes, notes or settings leave this browser.</div>
+      <div class="fbmsg" id="pr-out" role="status" aria-live="polite"></div>
+    </div>
+    <div class="mf"><button class="btn" onclick="closeM('m-problem')">Cancel</button><button class="btn p" id="pr-send" onclick="sendProblem()">Send</button></div>
+  </div>
+</div>
+
+<!-- WEEKLY CHECK-IN MODAL -->
+<div class="overlay" id="m-checkin">
+  <div class="modal">
+    <div class="mh"><span>Weekly check-in</span><button class="btn sm" onclick="closeM('m-checkin')" aria-label="Close">✕</button></div>
+    <div class="mb">
+      <div class="field"><label id="ci-rate-l">How useful was HireTrak this week? (1 = not at all, 5 = very)</label>
+        <div class="rate" role="radiogroup" aria-labelledby="ci-rate-l"><label><input type="radio" name="ci-rate" value="1"><span>1</span></label><label><input type="radio" name="ci-rate" value="2"><span>2</span></label><label><input type="radio" name="ci-rate" value="3"><span>3</span></label><label><input type="radio" name="ci-rate" value="4"><span>4</span></label><label><input type="radio" name="ci-rate" value="5"><span>5</span></label></div></div>
+      <div class="field"><label for="ci-helped">What helped most?</label><textarea id="ci-helped" maxlength="2000"></textarea></div>
+      <div class="field"><label for="ci-change">What got in the way, or what should change?</label><textarea id="ci-change" maxlength="4000"></textarea></div>
+      <div class="field"><label for="ci-email">Your email (optional)</label><input id="ci-email" type="email" maxlength="254" autocomplete="email"></div>
+      <div class="sends"><b>What gets sent:</b> only your answers above and your email if you added one. None of your applications, resumes, notes or settings leave this browser.</div>
+      <div class="fbmsg" id="ci-out" role="status" aria-live="polite"></div>
+    </div>
+    <div class="mf"><button class="btn" onclick="closeM('m-checkin')">Cancel</button><button class="btn p" id="ci-send" onclick="sendCheckin()">Send</button></div>
+  </div>
+</div>
 
 <!-- APPLICATION MODAL -->
 <div class="overlay" id="m-app">
@@ -763,9 +816,54 @@ async function loadSample(){
 }
 async function removeSample(){const n=S.apps.filter(a=>a.sample).length;S.apps=S.apps.filter(a=>!a.sample);await persist('apps');render();toast(n?'Removed '+n+' sample rows':'No sample rows to remove')}
 
+/* ---------- feedback (sends only what the tester types) ---------- */
+const FB_URL='https://jbtmqxugoqzipdoxxknu.supabase.co/rest/v1/tester_feedback';
+const FB_KEY='sb_publishable_-XtG0MLp83_CeeQWD_TLvA_3SGzoLcj';
+const EMAIL_RE=/^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+function curScreen(){const p=document.querySelector('.panel.on');const b=p&&document.querySelector('#nav button[data-p="'+p.id.slice(2)+'"]');return b?b.textContent.trim().slice(0,100):''}
+function deviceInfo(){return(navigator.userAgent||'').slice(0,300)}
+function fbOut(id,t,err){const o=$(id);o.textContent=t;o.className='fbmsg'+(err?' e':'')}
+async function fbSend(row){
+  const r=await fetch(FB_URL,{method:'POST',headers:{'apikey':FB_KEY,'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify(row)});
+  if(r.status!==201&&r.status!==204)throw new Error('status '+r.status);
+}
+let probScreen='';
+function openProblem(){probScreen=curScreen();$('pr-auto').textContent=(probScreen||'unknown screen')+' · '+(deviceInfo()||'unknown browser');fbOut('pr-out','');$('pr-send').disabled=false;openM('m-problem');setTimeout(()=>$('pr-msg').focus(),50)}
+async function sendProblem(){
+  const msg=$('pr-msg').value.trim(),email=$('pr-email').value.trim();
+  if(!msg){fbOut('pr-out','Please say what happened.',true);return}
+  if(email&&!EMAIL_RE.test(email)){fbOut('pr-out','Please check your email address, or leave it blank.',true);return}
+  const row={kind:'problem',message:msg.slice(0,4000),email:email||null};
+  if($('pr-dev').checked){row.app_screen=probScreen||null;row.device=deviceInfo()||null}
+  $('pr-send').disabled=true;fbOut('pr-out','Sending…');
+  try{await fbSend(row);$('pr-msg').value='';$('pr-email').value='';closeM('m-problem');toast('Thanks, your report was sent')}
+  catch(e){fbOut('pr-out','It could not be sent just now. Check your connection and try again, or email vecbandz2026@gmail.com.',true);$('pr-send').disabled=false}
+}
+function openCheckin(){fbOut('ci-out','');$('ci-send').disabled=false;openM('m-checkin')}
+async function sendCheckin(){
+  const sel=document.querySelector('input[name="ci-rate"]:checked');
+  const usefulness=sel?+sel.value:null,helped=$('ci-helped').value.trim(),change=$('ci-change').value.trim(),email=$('ci-email').value.trim();
+  if(!usefulness&&!helped&&!change){fbOut('ci-out','Please answer at least one question.',true);return}
+  if(email&&!EMAIL_RE.test(email)){fbOut('ci-out','Please check your email address, or leave it blank.',true);return}
+  $('ci-send').disabled=true;fbOut('ci-out','Sending…');
+  try{
+    await fbSend({kind:'checkin',usefulness,helped:helped?helped.slice(0,2000):null,message:change?change.slice(0,4000):null,email:email||null});
+    document.querySelectorAll('input[name="ci-rate"]').forEach(x=>x.checked=false);$('ci-helped').value='';$('ci-change').value='';$('ci-email').value='';
+    S.meta.lastCheckin=now();await persist('meta');closeM('m-checkin');renderNudge();toast('Thanks, your check-in was sent');
+  }catch(e){fbOut('ci-out','It could not be sent just now. Check your connection and try again, or email vecbandz2026@gmail.com.',true);$('ci-send').disabled=false}
+}
+function sinceDays(iso){return iso?(Date.now()-new Date(iso).getTime())/864e5:Infinity}
+function renderNudge(){
+  if(!S.meta.firstUse){S.meta.firstUse=now();persist('meta')}
+  const show=sinceDays(S.meta.firstUse)>=7&&sinceDays(S.meta.lastCheckin)>=7&&sinceDays(S.meta.nudgeDismissed)>=7;
+  $('checkin-nudge').style.display=show?'flex':'none';
+}
+async function dismissNudge(){S.meta.nudgeDismissed=now();await persist('meta');renderNudge()}
+
 /* ---------- render ---------- */
 function render(){
   const st=computeStats();
+  renderNudge();
   renderDash(st);renderApps();renderStats(st);renderResumes();renderBoards();fillSettings();fillSelects();
 }
 loadAll().then(render).catch(e=>{console.error(e);toast('HireTrak could not open its storage in this browser: '+e.message,true)});
