@@ -144,7 +144,7 @@ code{font-size:14px;background:var(--panel);padding:1px 6px;border-radius:5px}
 </section>
 
 <section data-v="pipeline">
- <div class="row between"><h2>Tester pipeline</h2><input id="pSearch" placeholder="Search name, email, role" style="max-width:300px"></div>
+ <div class="row between"><h2>Tester pipeline</h2><input id="pSearch" aria-label="Search testers" placeholder="Search name, email, role" style="max-width:300px"></div>
  <p class="muted">Change a tester's stage with the menu on their card. The time of each change is saved for you, which feeds Response times.</p>
  <div class="board" id="board"></div>
 </section>
@@ -152,8 +152,8 @@ code{font-size:14px;background:var(--panel);padding:1px 6px;border-radius:5px}
 <section data-v="feedback">
  <h2>Feedback queue</h2>
  <div class="row" style="margin-bottom:12px">
-  <select id="fKind" style="max-width:190px"><option value="">Problems and check-ins</option><option value="problem">Problems only</option><option value="checkin">Check-ins only</option></select>
-  <select id="fStatus" style="max-width:190px"><option value="open">New and seen</option><option value="">Every status</option><option value="new">New</option><option value="seen">Seen</option><option value="fixed">Fixed</option><option value="closed">Closed</option></select>
+  <select id="fKind" aria-label="Kind of feedback" style="max-width:190px"><option value="">Problems and check-ins</option><option value="problem">Problems only</option><option value="checkin">Check-ins only</option></select>
+  <select id="fStatus" aria-label="Status" style="max-width:190px"><option value="open">New and seen</option><option value="">Every status</option><option value="new">New</option><option value="seen">Seen</option><option value="fixed">Fixed</option><option value="closed">Closed</option></select>
  </div>
  <div id="fbList"></div>
 </section>
@@ -345,7 +345,7 @@ function renderFeedback(){
   return `<div class="item"><div class="row between"><div><span class="pill">${f.kind==='problem'?'Problem':'Check-in'}</span> <span class="pill ${cls}">${FBS[f.status]||esc(f.status)}</span> <span class="muted">${fmtDT(f.created_at)} · ${esc(tester?tester.name:(f.email||'no email given'))}</span></div>
   <div class="row">${['seen','fixed','closed'].map(s=>`<button class="sm${f.status===s?' on':''}" data-fb="${esc(f.id)}:${s}"${f.status===s?' disabled':''}>${FBS[s]}</button>`).join('')}</div></div>
   ${f.kind==='checkin'?`<div style="margin-top:6px"><b>Usefulness:</b> ${f.usefulness?esc(f.usefulness)+' of 5':'–'}</div>${f.helped?`<div class="msg"><b>Helped:</b> ${esc(f.helped)}</div>`:''}${f.message?`<div class="msg"><b>Got in the way:</b> ${esc(f.message)}</div>`:''}`:`<div class="msg">${esc(f.message||'(no message)')}</div>`}
-  <div class="muted">${f.app_screen?'Screen: '+esc(f.app_screen):''}${f.device?' · Device: '+esc(f.device):''}${f.seen_at?' · first looked '+dur(new Date(f.seen_at)-new Date(f.created_at))+' after':''}${f.fixed_at?' · fixed after '+dur(new Date(f.fixed_at)-new Date(f.created_at)):''}</div>
+  <div class="muted">${[f.app_screen?'Screen: '+esc(f.app_screen):'',f.device?'Device: '+esc(f.device):'',f.seen_at?'first looked '+dur(new Date(f.seen_at)-new Date(f.created_at))+' after':'',f.fixed_at?'fixed after '+dur(new Date(f.fixed_at)-new Date(f.created_at)):''].filter(Boolean).join(' · ')}</div>
   <details><summary>Note${f.admin_note?' (1)':''}</summary><textarea data-note="tester_feedback:${esc(f.id)}" maxlength="2000">${esc(f.admin_note)}</textarea><button class="sm" data-savenote="tester_feedback:${esc(f.id)}">Save note</button></details></div>`}).join(''):'<p class="muted">Nothing here.</p>';
 }
 function bars(el,rows,fmt,max){max=max||Math.max(1,...rows.map(r=>r[1]));el.innerHTML=rows.length?rows.map(r=>`<div class="r"><span>${esc(r[0])}</span><div class="t"><i style="width:${Math.min(100,r[1]/max*100)}%"></i></div><span class="v">${esc(fmt(r[1],r))}</span></div>`).join(''):'<p class="muted">No check-ins yet.</p>'}
