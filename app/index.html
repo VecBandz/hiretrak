@@ -543,13 +543,30 @@ function dbSet(k,v){return new Promise(res=>{
   if(!db){try{localStorage.setItem('hiretrak.'+k,JSON.stringify(v))}catch(e){toast('Could not save: '+e.message,true)}res();return}
   const t=db.transaction(STORE,'readwrite');t.objectStore(STORE).put(v,k);t.oncomplete=()=>res();t.onerror=()=>{toast('Could not save',true);res()};
 })}
+/* Saved data can come from a backup file someone else made, so every field is forced to the type the page expects.
+   Values HireTrak wrote itself pass through unchanged, and unknown fields are kept. */
+const isObj=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
+const toText=v=>typeof v==='string'?v:typeof v==='number'?String(v):'';
+const cleanList=(v,fn)=>Array.isArray(v)?v.filter(isObj).map(fn):[];
+function textFields(o,keys){const c={...o};keys.forEach(k=>{if(k in c)c[k]=toText(c[k])});return c}
+function cleanApp(a){
+  const c=textFields(a,['id','company','title','board','status','applied','followUp','interviewDate','interviewTime','resumeId','link','pay','contact','notes','posting','created','updated']);
+  c.id=c.id||uid();c.status=c.status||'Saved';
+  c.history=cleanList(a.history,h=>textFields(h,['status','date']));
+  if('flags' in c)c.flags=Array.isArray(c.flags)?c.flags.map(toText).filter(Boolean):[];
+  return c;
+}
+function cleanResume(r){return{...r,id:toText(r.id)||uid(),name:toText(r.name)||'Resume',text:toText(r.text),master:!!r.master,updated:toText(r.updated)||now()}}
+function cleanBoard(b){return{...b,id:toText(b.id)||uid(),name:toText(b.name)||'Board',url:safeUrl(toText(b.url))}}
+function cleanSettings(s){return isObj(s)?{...s,role:toText(s.role),hours:toText(s.hours),loc:toText(s.loc),goal:+toText(s.goal)||10,fu:+toText(s.fu)||7}:null}
 let S={apps:[],resumes:[],boards:[],settings:null,meta:{}};
 async function loadAll(){
   await openDB();
-  S.apps=(await dbGet('apps'))||[];
-  S.resumes=(await dbGet('resumes'))||[];
-  S.boards=(await dbGet('boards'))||DEFAULT_BOARDS.map(b=>({...b,id:uid()}));
-  S.settings=await dbGet('settings');
+  S.apps=cleanList(await dbGet('apps'),cleanApp);
+  S.resumes=cleanList(await dbGet('resumes'),cleanResume);
+  const bs=await dbGet('boards');
+  S.boards=Array.isArray(bs)?cleanList(bs,cleanBoard):DEFAULT_BOARDS.map(b=>({...b,id:uid()}));
+  S.settings=cleanSettings(await dbGet('settings'));
   S.meta=(await dbGet('meta'))||{};
   if(!S.resumes.length)S.resumes=[{id:uid(),name:'Master resume',text:'',master:true,updated:now()}];
 }
@@ -566,6 +583,7 @@ function addBizDays(s,n){const d=parseD(s)||new Date();while(n>0){d.setDate(d.ge
 function daysBetween(a,b){return Math.round((parseD(b)-parseD(a))/864e5)}
 function fmtD(s){const d=parseD(s);return d?d.toLocaleDateString(undefined,{month:'short',day:'numeric'}):'–'}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function jsArg(v){return esc(JSON.stringify(String(v??'')))} // a value inside an onclick or onchange
 function safeUrl(u){try{const x=new URL(u);return(x.protocol==='https:'||x.protocol==='http:')?x.href:''}catch(e){return''}}
 function pct(a,b){return b?Math.round(a*100/b)+'%':'–'}
 function $(id){return document.getElementById(id)}
@@ -684,7 +702,7 @@ function filteredApps(){
   return l;
 }
 function resName(id){return(S.resumes.find(r=>r.id===id)||{}).name||''}
-function statusSel(a){return '<select aria-label="Status" onchange="setStatus(\''+a.id+'\',this.value)" style="width:auto;padding:3px 6px;font-size:12px">'+STATUSES.map(s=>'<option'+(s===a.status?' selected':'')+'>'+s+'</option>').join('')+'</select>'}
+function statusSel(a){return '<select aria-label="Status" onchange="setStatus('+jsArg(a.id)+',this.value)" style="width:auto;padding:3px 6px;font-size:12px">'+STATUSES.map(s=>'<option'+(s===a.status?' selected':'')+'>'+s+'</option>').join('')+'</select>'}
 function linkHtml(a,label){const u=safeUrl(a.link);return u?'<a href="'+esc(u)+'" target="_blank" rel="noopener noreferrer">'+label+'</a>':''}
 function renderApps(){
   const l=filteredApps();
@@ -695,10 +713,10 @@ function renderApps(){
     '<td><strong>'+esc(a.company||'–')+'</strong>'+(a.flags?.length?'<span class="flag" title="'+esc(a.flags.join(' '))+'">⚠ '+a.flags.length+'</span>':'')+'</td>'+
     '<td>'+esc(a.title||'–')+' '+linkHtml(a,'↗')+'</td><td>'+esc(a.board||'')+'</td><td>'+fmtD(a.applied)+'</td><td>'+statusSel(a)+'</td>'+
     '<td'+(a.followUp&&a.followUp<=td?' style="color:var(--orange);font-weight:600"':'')+'>'+fmtD(a.followUp)+'</td><td>'+esc(a.pay||'')+'</td>'+
-    '<td><button class="btn sm" onclick="openApp(\''+a.id+'\')">Edit</button></td></tr>').join('')+'</tbody></table>';
-  $('apps-cards').innerHTML=l.map(a=>'<div class="acard"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><div><h4>'+esc(a.company||'–')+(a.flags?.length?'<span class="flag">⚠ '+a.flags.length+'</span>':'')+'</h4><div class="small">'+esc(a.title||'')+' '+linkHtml(a,'↗')+'</div></div><span class="pill st-'+a.status+'">'+a.status+'</span></div>'+
+    '<td><button class="btn sm" onclick="openApp('+jsArg(a.id)+')">Edit</button></td></tr>').join('')+'</tbody></table>';
+  $('apps-cards').innerHTML=l.map(a=>'<div class="acard"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><div><h4>'+esc(a.company||'–')+(a.flags?.length?'<span class="flag">⚠ '+a.flags.length+'</span>':'')+'</h4><div class="small">'+esc(a.title||'')+' '+linkHtml(a,'↗')+'</div></div><span class="pill st-'+esc(a.status)+'">'+esc(a.status)+'</span></div>'+
     '<div class="small muted" style="margin:6px 0">'+esc(a.board||'')+' · applied '+fmtD(a.applied)+(a.followUp?' · follow up '+fmtD(a.followUp):'')+(a.pay?' · '+esc(a.pay):'')+'</div>'+
-    '<div style="display:flex;gap:8px;align-items:center">'+statusSel(a)+'<button class="btn sm" onclick="openApp(\''+a.id+'\')">Edit</button></div></div>').join('');
+    '<div style="display:flex;gap:8px;align-items:center">'+statusSel(a)+'<button class="btn sm" onclick="openApp('+jsArg(a.id)+')">Edit</button></div></div>').join('');
 }
 
 /* ---------- follow-ups ---------- */
@@ -819,7 +837,7 @@ function renderStats(st){
   $('s-bars').innerHTML=st.weeks.map(w=>'<div class="bar"><em>'+w.n+'</em><b style="height:'+Math.round(w.n/mx*100)+'%"></b><span>'+fmtD(w.s)+'</span></div>').join('');
   $('s-bars-s').textContent='Weeks start on Monday. Goal: '+(settings().goal||10)+' per week.';
   $('s-ghost-n').textContent=st.ghost.length;
-  $('s-ghost').innerHTML=st.ghost.length?st.ghost.slice(0,10).map(a=>'<div class="row"><div class="grow"><b>'+esc(a.company||'–')+'</b> <span class="muted small">'+esc(a.title||'')+' · applied '+fmtD(a.applied)+'</span></div>'+(a.status!=='Ghosted'?'<button class="btn sm" onclick="setStatus(\''+a.id+'\',\'Ghosted\')">Mark ghosted</button>':'')+'</div>').join(''):'<div class="empty small">None. Nice.</div>';
+  $('s-ghost').innerHTML=st.ghost.length?st.ghost.slice(0,10).map(a=>'<div class="row"><div class="grow"><b>'+esc(a.company||'–')+'</b> <span class="muted small">'+esc(a.title||'')+' · applied '+fmtD(a.applied)+'</span></div>'+(a.status!=='Ghosted'?'<button class="btn sm" onclick="setStatus('+jsArg(a.id)+',\'Ghosted\')">Mark ghosted</button>':'')+'</div>').join(''):'<div class="empty small">None. Nice.</div>';
   $('s-board').innerHTML=groupTable(st.byBoard,'Board');$('s-title').innerHTML=groupTable(st.byTitle,'Title');$('s-res').innerHTML=groupTable(st.byRes,'Resume');
 }
 function renderDash(st){
@@ -831,17 +849,17 @@ function renderDash(st){
   $('d-applied').textContent=st.n;$('d-reply').textContent=pct(st.rep,st.n);$('d-reply-s').textContent=st.rep+' replies';
   $('d-int').textContent=st.int;$('d-int-s').textContent='interview rate '+pct(st.int,st.n);
   const due=dueList();$('d-due-n').textContent=due.length;
-  $('d-due').innerHTML=due.length?due.map(a=>'<div class="row"><div class="grow"><b>'+esc(a.company||'–')+'</b> <span class="muted small">'+esc(a.title||'')+' · '+a.status+' · due '+fmtD(a.followUp)+'</span></div><button class="btn sm p" onclick="draftNote(\''+a.id+'\')">Draft note</button><button class="btn sm" onclick="fuDone(\''+a.id+'\',0)">Done</button><button class="btn sm" onclick="fuDone(\''+a.id+'\',3)">+3 days</button></div>').join(''):'<div class="empty small">Nothing due today.</div>';
+  $('d-due').innerHTML=due.length?due.map(a=>'<div class="row"><div class="grow"><b>'+esc(a.company||'–')+'</b> <span class="muted small">'+esc(a.title||'')+' · '+esc(a.status)+' · due '+fmtD(a.followUp)+'</span></div><button class="btn sm p" onclick="draftNote('+jsArg(a.id)+')">Draft note</button><button class="btn sm" onclick="fuDone('+jsArg(a.id)+',0)">Done</button><button class="btn sm" onclick="fuDone('+jsArg(a.id)+',3)">+3 days</button></div>').join(''):'<div class="empty small">Nothing due today.</div>';
   $('d-tips').innerHTML=tips(st).map(t=>'<div class="row small">'+esc(t)+'</div>').join('');
   const rec=[...S.apps].sort((a,b)=>(b.updated||'')>(a.updated||'')?1:-1).slice(0,5);
-  $('d-recent').innerHTML=rec.length?rec.map(a=>'<div class="row"><div class="grow"><b>'+esc(a.company||'–')+'</b> <span class="muted small">'+esc(a.title||'')+'</span></div><span class="pill st-'+a.status+'">'+a.status+'</span><button class="btn sm" onclick="openApp(\''+a.id+'\')">Edit</button></div>').join(''):'<div class="empty small">No applications yet. <a href="#" onclick="openApp();return false;">Add one</a> or <a href="#" onclick="openQuick();return false;">paste a job</a>.</div>';
+  $('d-recent').innerHTML=rec.length?rec.map(a=>'<div class="row"><div class="grow"><b>'+esc(a.company||'–')+'</b> <span class="muted small">'+esc(a.title||'')+'</span></div><span class="pill st-'+esc(a.status)+'">'+esc(a.status)+'</span><button class="btn sm" onclick="openApp('+jsArg(a.id)+')">Edit</button></div>').join(''):'<div class="empty small">No applications yet. <a href="#" onclick="openApp();return false;">Add one</a> or <a href="#" onclick="openQuick();return false;">paste a job</a>.</div>';
 }
 
 /* ---------- resumes ---------- */
 let curRes=null;
 function renderResumes(){
   if(!curRes||!S.resumes.some(r=>r.id===curRes))curRes=(S.resumes.find(r=>r.master)||S.resumes[0]).id;
-  $('res-list').innerHTML=S.resumes.map(r=>{const used=S.apps.filter(a=>a.resumeId===r.id).length;return'<div class="res-item'+(r.id===curRes?' on':'')+'" onclick="curRes=\''+r.id+'\';renderResumes()"><b>'+esc(r.name)+'</b>'+(r.master?' <span class="pill st-Offer">Master</span>':'')+'<div class="ss">'+(r.text?r.text.length+' characters':'empty')+' · used for '+used+' application'+(used===1?'':'s')+'</div></div>'}).join('');
+  $('res-list').innerHTML=S.resumes.map(r=>{const used=S.apps.filter(a=>a.resumeId===r.id).length;return'<div class="res-item'+(r.id===curRes?' on':'')+'" onclick="curRes='+jsArg(r.id)+';renderResumes()"><b>'+esc(r.name)+'</b>'+(r.master?' <span class="pill st-Offer">Master</span>':'')+'<div class="ss">'+(r.text?r.text.length+' characters':'empty')+' · used for '+used+' application'+(used===1?'':'s')+'</div></div>'}).join('');
   const r=S.resumes.find(x=>x.id===curRes);
   $('res-editor').innerHTML='<div class="field"><label for="r-name">Name</label><input id="r-name" value="'+esc(r.name)+'"></div>'+
     '<div class="field" style="margin-top:10px"><label for="r-text">Resume text</label><textarea id="r-text" style="min-height:340px" placeholder="Paste your resume text here">'+esc(r.text)+'</textarea></div>'+
@@ -884,7 +902,7 @@ function copyPrompt(){
 
 /* ---------- boards ---------- */
 function renderBoards(){
-  $('boards').innerHTML=S.boards.map(b=>{const u=safeUrl(b.url);const n=S.apps.filter(a=>a.board===b.name).length;return'<div class="board"><b>'+esc(b.name)+'</b><div class="ss">'+n+' application'+(n===1?'':'s')+' tracked</div><div class="acts">'+(u?'<a class="btn sm" href="'+esc(u)+'" target="_blank" rel="noopener noreferrer">Open site ↗</a>':'')+'<button class="btn sm" onclick="removeBoard(\''+b.id+'\')">Remove</button></div></div>'}).join('');
+  $('boards').innerHTML=S.boards.map(b=>{const u=safeUrl(b.url);const n=S.apps.filter(a=>a.board===b.name).length;return'<div class="board"><b>'+esc(b.name)+'</b><div class="ss">'+n+' application'+(n===1?'':'s')+' tracked</div><div class="acts">'+(u?'<a class="btn sm" href="'+esc(u)+'" target="_blank" rel="noopener noreferrer">Open site ↗</a>':'')+'<button class="btn sm" onclick="removeBoard('+jsArg(b.id)+')">Remove</button></div></div>'}).join('');
 }
 function openBoard(){$('b-name').value='';$('b-url').value='';openM('m-board');setTimeout(()=>$('b-name').focus(),50)}
 async function saveBoard(){const name=$('b-name').value.trim(),url=$('b-url').value.trim();if(!name){toast('Add a name',true);return}if(url&&!safeUrl(url)){toast('That web address does not look right',true);return}if(S.boards.some(b=>b.name.toLowerCase()===name.toLowerCase())){toast('You already have that board',true);return}S.boards.push({id:uid(),name,url:safeUrl(url)});await persist('boards');closeM('m-board');render();toast('Board added')}
@@ -909,13 +927,12 @@ function restorePick(inp){
     let d;try{d=JSON.parse(rd.result)}catch(e){toast('That file is not a HireTrak backup',true);return}
     if(!validBackup(d)){toast('That file is not a HireTrak backup',true);return}
     askConfirm('Restore this backup?','It has '+d.apps.length+' applications and '+d.resumes.length+' resumes, saved '+(d.exported?new Date(d.exported).toLocaleString():'at an unknown time')+'. It replaces everything now in this browser.','Restore',async()=>{
-      const clean=x=>x&&typeof x==='object'?x:null;
-      S.apps=d.apps.filter(clean).map(a=>Object.assign({id:uid(),history:[]},a,{id:String(a.id||uid())}));
-      S.resumes=d.resumes.filter(clean).map(r=>({id:String(r.id||uid()),name:String(r.name||'Resume'),text:String(r.text||''),master:!!r.master,updated:r.updated||now()}));
+      S.apps=cleanList(d.apps,cleanApp);
+      S.resumes=cleanList(d.resumes,cleanResume);
       if(!S.resumes.length)S.resumes=[{id:uid(),name:'Master resume',text:'',master:true,updated:now()}];
       if(!S.resumes.some(r=>r.master))S.resumes[0].master=true;
-      S.boards=Array.isArray(d.boards)&&d.boards.length?d.boards.filter(clean).map(b=>({id:String(b.id||uid()),name:String(b.name||'Board'),url:safeUrl(b.url||'')})):DEFAULT_BOARDS.map(b=>({...b,id:uid()}));
-      S.settings=clean(d.settings);
+      S.boards=Array.isArray(d.boards)&&d.boards.length?cleanList(d.boards,cleanBoard):DEFAULT_BOARDS.map(b=>({...b,id:uid()}));
+      S.settings=cleanSettings(d.settings);
       await persist('apps','resumes','boards','settings');curRes=null;render();toast('Backup restored');
     });
   };rd.readAsText(f);
